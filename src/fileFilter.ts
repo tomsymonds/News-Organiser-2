@@ -66,6 +66,11 @@ export function choices(cards: Card[], facet: Facet): Choice[] {
   return out.sort(facet === "tags" ? (a, b) => b.count - a.count || name(a, b) : name);
 }
 
+/** The categories used by notes of the types picked, or by any if none are. */
+export function categoriesFor(cards: Card[], types: string[]): Choice[] {
+  return choices(types.length ? cards.filter((c) => types.includes(low(c.type))) : cards, "categories");
+}
+
 /** Any of the buttons pressed in a row will do, but every row has to be satisfied. */
 function passes(c: Card, view: ListView, skip?: Facet): boolean {
   for (const facet of FACET_NAMES) {
@@ -75,7 +80,7 @@ function passes(c: Card, view: ListView, skip?: Facet): boolean {
   return true;
 }
 
-const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+export const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 /** Every word searched for has to be in the title or one of the note's other names. */
 function matches(c: Card, terms: string[]): boolean {

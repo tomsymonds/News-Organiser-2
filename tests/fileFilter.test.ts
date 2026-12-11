@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { makeCard } from "../src/card";
 import { DashState } from "../src/dashState";
-import { NEW_LIST, available, choices, filter, group, readListView, readOptions } from "../src/fileFilter";
+import { NEW_LIST, available, categoriesFor, choices, filter, group, readListView, readOptions } from "../src/fileFilter";
 
 const card = (title: string, fm: Record<string, unknown> = {}, tags: string[] = []) => makeCard({ path: `x/${title}.md`, ctime: 1, mtime: 1, frontmatter: fm, tags });
 const cards = [
@@ -37,6 +37,13 @@ describe("buttons", () => {
   it("offers each value once, in its usual spelling, and not tags that repeat the type", () => {
     expect(choices(cards, "tags").map((c) => [c.label, c.count])).toEqual([["AmBulls", 3], ["Six", 1], ["urgent", 1]]);
     expect(choices(cards, "types").map((c) => [c.label, c.count])).toEqual([["Note", 2], ["Person", 1], ["Script", 3]]);
+  });
+  it("offers only the categories of the types picked", () => {
+    const people = [...cards, card("Ann", { type: "person", category: "Lawyer" })];
+    expect(categoriesFor(people, []).map((c) => c.label)).toEqual(["Call", "Lawyer", "Summary"]);
+    expect(categoriesFor(people, ["note"]).map((c) => [c.label, c.count])).toEqual([["Call", 1], ["Summary", 2]]);
+    expect(categoriesFor(people, ["person", "script"]).map((c) => c.label)).toEqual(["Lawyer"]);
+    expect(categoriesFor(people, ["script"])).toEqual([]);
   });
   it("knows which would find nothing", () => {
     const can = available(cards, { ...NEW_LIST, types: ["script"] }, "categories");

@@ -1,13 +1,14 @@
 import { Component, setIcon } from "obsidian";
 import type NewsOrganiser from "./main";
 import { Card } from "./card";
-import { FACET_NAMES, Choice, Facet, ListGroup, ListView, Sort, available, choices, filter, group, isFiltered } from "./fileFilter";
+import { CategoryPicker } from "./categoryPicker";
+import { FACET_NAMES, Choice, Facet, ListGroup, ListView, Sort, available, categoriesFor, choices, filter, group, isFiltered } from "./fileFilter";
 import { shortDate } from "./lists";
 import { Place, empty, link, row } from "./rows";
 
 /** Rows shown at first, and added by "Show more". */
 const ROWS = 60;
-/** Category or tag buttons shown before "more": the most used. */
+/** Tag buttons shown before "more": the most used. */
 const PILLS = 12;
 
 const FACET_LABELS: Record<Facet, string> = { types: "Type", categories: "Category", tags: "Tags" };
@@ -29,6 +30,8 @@ export class FileList extends Component {
   private view: ListView;
   private cards: Card[] = [];
   private rows: { facet: Facet; el: HTMLElement; signature: string }[] = [];
+  private picker!: CategoryPicker;
+  private pickerRow!: HTMLElement;
   private search!: HTMLInputElement;
   private clear!: HTMLElement;
   private count!: HTMLElement;
@@ -67,6 +70,16 @@ export class FileList extends Component {
     });
     for (const facet of FACET_NAMES) {
       if (facet === "types" && this.o.oneType) continue;
+      if (facet === "categories") {
+        this.pickerRow = this.el.createDiv({ cls: "no2-facet" });
+        this.pickerRow.createSpan({ cls: "no2-facet-name", text: FACET_LABELS[facet] });
+        this.picker = new CategoryPicker(this.plugin.app, this.pickerRow.createDiv(), {
+          offered: () => categoriesFor(this.cards, this.view.types),
+          picked: () => this.view.categories,
+          change: (categories) => this.change({ categories }),
+        });
+        continue;
+      }
       this.rows.push({ facet, el: this.el.createDiv({ cls: "no2-facet" }), signature: "" });
     }
     const line = this.el.createDiv({ cls: "no2-files-count" });
@@ -82,11 +95,17 @@ export class FileList extends Component {
 
   onunload() {
     window.clearTimeout(this.timer);
+    this.picker.close();
     this.el.empty();
   }
 
   private change(patch: Partial<ListView>) {
     this.view = { ...this.view, ...patch };
+    // A category that none of the types picked have would leave nothing to show.
+    if (patch.types?.length) {
+      const can = new Set(categoriesFor(this.cards, patch.types).map((c) => c.key));
+      this.view.categories = this.view.categories.filter((k) => can.has(k));
+    }
     this.limit = ROWS;
     this.o.save(this.view);
     this.draw();
@@ -100,6 +119,8 @@ export class FileList extends Component {
   private draw() {
     if (!this.plugin.index.ready) return;
     for (const r of this.rows) this.drawFacet(r);
+    this.pickerRow.toggle(this.view.categories.length > 0 || this.cards.some((c) => c.categories.length > 0));
+    this.picker.draw();
     const found = filter(this.cards, this.view);
     const all = this.cards.length;
     this.count.setText(found.length === all ? `${n(all)} ${all === 1 ? "file" : "files"}` : `${n(found.length)} of ${n(all)} files`);
@@ -204,6 +225,8 @@ export class FileList extends Component {
     const b = box.createEl("button", { cls: "no2-pill", text: facet === "tags" ? `#${c.label}` : c.label, attr: { type: "button" } });
     b.dataset.key = c.key;
     b.addEventListener("click", () => {
+      // On an iPhone, pressing a button doesn't close the list of categories, which may no longer be right.
+      this.picker.close();
       const on = this.view[facet];
       this.change({ [facet]: on.includes(c.key) ? on.filter((k) => k !== c.key) : [...on, c.key] });
     });

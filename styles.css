@@ -145,3 +145,11 @@ body .no2-dash .metasks-view.metasks-view.metasks-view.metasks-embed { padding-b
 .is-phone .no2-facet-name { display: none; }
 .is-phone .no2-pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 .is-phone .no2-pills::-webkit-scrollbar { display: none; }
+.no2-picker { display: flex; flex: 1 1 0; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; min-height: 26px; }
+.no2-picker .no2-chip { background: color-mix(in srgb, var(--interactive-accent) 18%, transparent); color: var(--text-accent); font-size: var(--font-ui-smaller); }
+.no2-files .no2-picker .no2-chip button { height: auto; padding: 3px; background: none; box-shadow: none; color: inherit; cursor: pointer; }
+.no2-files .no2-picker input[type="text"] { flex: 0 1 140px; min-width: 0; width: 140px; height: 24px; padding: 0 9px; border: 1px solid var(--background-modifier-border); border-radius: 999px; background: none; font-size: var(--font-ui-smaller); }
+.no2-suggestion { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.is-mobile .no2-files .no2-picker input[type="text"] { width: 180px; flex-basis: 180px; height: 34px; font-size: 16px; }
+.is-mobile .no2-files .no2-picker .no2-chip { padding-block: 4px; }
+.is-phone .no2-picker { margin-bottom: 6px; }
