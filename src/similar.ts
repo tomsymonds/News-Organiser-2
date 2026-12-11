@@ -48,7 +48,7 @@ function score(query: string[], title: string[]): number {
   return share + 0.1 * Math.min(1, query.length / Math.max(1, title.length));
 }
 
-/** Notes with titles or other names like the one being typed, closest first, with notes of the same type first. */
+/** Notes with titles or other names like the one being typed, closest first. Only notes of the given type. */
 export function similar(cards: Iterable<Card>, typed: string, type: string, limit = 5): Card[] {
   const all = words(typed);
   const main = all.filter((w) => !COMMON.has(w));
@@ -56,11 +56,10 @@ export function similar(cards: Iterable<Card>, typed: string, type: string, limi
   if (!query.length || query.join("").length < 2) return [];
   const found: { card: Card; score: number }[] = [];
   for (const card of cards) {
-    if (isTask(card)) continue;
+    if (isTask(card) || card.type.toLowerCase() !== type.toLowerCase()) continue;
     let best = 0;
     for (const n of names(card)) best = Math.max(best, score(query, n));
     if (!best) continue;
-    if (card.type.toLowerCase() === type.toLowerCase()) best += 0.3;
     found.push({ card, score: best });
   }
   return found.sort((a, b) => b.score - a.score || b.card.mtime - a.card.mtime || a.card.title.localeCompare(b.card.title)).slice(0, limit).map((f) => f.card);

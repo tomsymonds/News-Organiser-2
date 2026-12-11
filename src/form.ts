@@ -1,6 +1,6 @@
 import { Keymap, Modal, Notice, Platform, TFile, setIcon } from "obsidian";
 import type NewsOrganiser from "./main";
-import { Card, isType, linkKey } from "./card";
+import { Card, linkKey } from "./card";
 import { NO_DATE, dateText, findDate, validDate } from "./eventDate";
 import { LinkField } from "./linkField";
 import { Draft, FORM_TYPES, FormType, addStory, appendEntry, emptyDraft, logEntry, noteFile, notePath, noteTitle, problem } from "./newNote";
@@ -268,18 +268,18 @@ export class NoteForm extends Modal {
     const d = this.type === "Event" ? this.final() : this.draft;
     const found = similar(this.plugin.index.all(), d.title, this.type);
     if (!found.length) return;
-    el.createDiv({ cls: "no2-heading", text: "Similar notes" });
+    el.createDiv({ cls: "no2-heading", text: `Similar ${this.type === "Person" ? "people" : `${this.type.toLowerCase()}s`}` });
     for (const c of found) {
       const row = el.createDiv({ cls: "no2-like-row" });
       const open = row.createEl("button", { cls: "no2-like-open", attr: { type: "button" } });
       open.createSpan({ text: c.title });
-      open.createSpan({ cls: "no2-sub", text: [c.type || "Note", ...c.storyNames.slice(0, 2)].join(" · ") });
+      if (c.storyNames.length) open.createSpan({ cls: "no2-sub", text: c.storyNames.slice(0, 2).join(" · ") });
       open.addEventListener("click", (ev) => {
         this.close();
         void this.app.workspace.openLinkText(c.path, "", Keymap.isModEvent(ev));
       });
       const story = this.draft.stories.find((s) => !c.stories.includes(linkKey(s)));
-      if (story && !isType(c, "Story")) {
+      if (story) {
         const b = row.createEl("button", { text: "Add to story", attr: { type: "button", "aria-label": `Add ${c.title} to ${story}` } });
         b.addEventListener("click", () => void this.addToStory(c, story, b));
       }

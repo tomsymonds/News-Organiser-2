@@ -124,9 +124,10 @@ describe("similar titles", () => {
     expect(find("cafe closures")).toEqual(["Café closure"]);
     expect(find("police raid on house", "Event")).toEqual(["3 May 2025 • Police raid a house"]);
   });
-  it("puts the same type first, and nothing for nothing", () => {
-    expect(find("bloggs")).toEqual(["Bloggs statement", "Jo Bloggs, Editor"]);
-    expect(find("bloggs", "Person")[0]).toBe("Jo Bloggs, Editor");
+  it("only finds the same type, and nothing for nothing", () => {
+    expect(find("bloggs")).toEqual(["Bloggs statement"]);
+    expect(find("bloggs", "Person")).toEqual(["Jo Bloggs, Editor"]);
+    expect(find("bloggs", "Organisation")).toEqual([]);
     expect(find("")).toEqual([]);
     expect(find("the")).toEqual([]);
   });
