@@ -34,6 +34,8 @@ export interface NoteSource {
   ctime: number;
   mtime: number;
   frontmatter: Record<string, unknown> | null | undefined;
+  /** Tags written in the note's text. */
+  tags?: string[];
 }
 
 export function isoDay(d: Date): string {
@@ -126,13 +128,23 @@ export function makeCard(src: NoteSource): Card {
     people: names("people", "person"),
     organisations: names("organisations", "organisation"),
     categories: names("category"),
-    tags: strings(fm.get("tags")).map((t) => t.replace(/^#/, "")),
+    tags: tagList([...strings(fm.get("tags")).flatMap((t) => t.split(/[\s,]+/)), ...(src.tags ?? [])]),
     aliases: strings([fm.get("aliases"), fm.get("alias")]),
     created: day(fm.get("created")) ?? isoDay(new Date(src.ctime)),
     ctime: src.ctime,
     mtime: src.mtime,
     task: readTask(fm),
   };
+}
+
+/** Tags without their #, each once whatever its case. */
+function tagList(tags: string[]): string[] {
+  const out = new Map<string, string>();
+  for (const t of tags) {
+    const tag = t.replace(/^#+/, "");
+    if (tag && !out.has(tag.toLowerCase())) out.set(tag.toLowerCase(), tag);
+  }
+  return [...out.values()];
 }
 
 export const isType = (card: Card, type: string) => card.type.toLowerCase() === type.toLowerCase();

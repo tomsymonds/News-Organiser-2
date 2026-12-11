@@ -1,18 +1,27 @@
 import { MarkdownRenderChild, MarkdownView, Notice, Plugin, TAbstractFile, TFile, debounce } from "obsidian";
-import { isTask, isoDay, isType, makeCard } from "./card";
+import { baseName, isTask, isoDay, isType, linkKey, makeCard } from "./card";
 import { DashState } from "./dashState";
 import { Dashboard } from "./dashboard";
+import { readOptions } from "./fileFilter";
+import { FileList } from "./fileList";
 import { NoteForm } from "./form";
 import { Draft, FORM_TYPES, FormType, emptyDraft } from "./newNote";
 import { Settings, SettingsTab, readSettings } from "./settings";
+import { files } from "./lists";
+import { keepClicks } from "./rows";
 import { NoteIndex } from "./noteIndex";
 
 const STATE_KEY = "news-organiser-2-dashboards";
+
+/** What goes before a note's path to keep the state of its different parts. */
+const KINDS = ["", "today:", "files:"];
 
 export default class NewsOrganiser extends Plugin {
   index = new NoteIndex();
   state!: DashState;
   dashboards = new Set<Dashboard>();
+  /** The lists made by news-files blocks. */
+  private lists = new Set<FileList>();
   today = isoDay(new Date());
   settings!: Settings;
   /** What was in a form that was closed without saving, until Obsidian is closed. */
@@ -28,6 +37,29 @@ export default class NewsOrganiser extends Plugin {
     this.registerMarkdownCodeBlockProcessor("news-today", (_source, el, ctx) => {
       const child = new MarkdownRenderChild(el);
       child.addChild(new Dashboard(this, el.createDiv(), { kind: "today", path: ctx.sourcePath }));
+      ctx.addChild(child);
+    });
+
+    this.registerMarkdownCodeBlockProcessor("news-files", (source, el, ctx) => {
+      const { story, type } = readOptions(source);
+      const path = ctx.sourcePath;
+      const key = `files:${path}`;
+      const name = source.trim().toLowerCase();
+      const box = el.createDiv({ cls: "no2-files-block" });
+      const child = new MarkdownRenderChild(el);
+      const list = child.addChild(
+        new FileList(this, box, {
+          cards: () => files(story ? this.index.forStory(story) : [...this.index.all()]).filter((c) => (!type || isType(c, type)) && !(story && isType(c, "Story") && linkKey(c.title) === linkKey(baseName(story)))),
+          oneType: !!type,
+          byStory: !story,
+          path,
+          load: () => this.state.list(key, name),
+          save: (v) => this.state.updateList(key, name, v),
+        }),
+      );
+      keepClicks(child, box);
+      this.lists.add(list);
+      child.register(() => this.lists.delete(list));
       ctx.addChild(child);
     });
 
@@ -114,16 +146,14 @@ export default class NewsOrganiser extends Plugin {
     this.registerEvent(
       this.app.vault.on("delete", (f) => {
         this.index.remove(f.path);
-        this.state.remove(f.path);
-        this.state.remove(`today:${f.path}`);
+        for (const kind of KINDS) this.state.remove(kind + f.path);
         soon();
       }),
     );
     this.registerEvent(
       this.app.vault.on("rename", (f, old) => {
         this.index.remove(old);
-        this.state.rename(old, f.path);
-        this.state.rename(`today:${old}`, `today:${f.path}`);
+        for (const kind of KINDS) this.state.rename(kind + old, kind + f.path);
         changed(f);
       }),
     );
@@ -144,13 +174,14 @@ export default class NewsOrganiser extends Plugin {
   }
 
   private read(f: TFile) {
-    const frontmatter = this.app.metadataCache.getFileCache(f)?.frontmatter;
-    this.index.set(makeCard({ path: f.path, ctime: f.stat.ctime, mtime: f.stat.mtime, frontmatter }));
+    const cache = this.app.metadataCache.getFileCache(f);
+    this.index.set(makeCard({ path: f.path, ctime: f.stat.ctime, mtime: f.stat.mtime, frontmatter: cache?.frontmatter, tags: cache?.tags?.map((t) => t.tag) }));
   }
 
   private refresh() {
     this.syncPanels();
     for (const d of this.dashboards) d.refresh();
+    for (const l of this.lists) l.refresh();
   }
 
   /** Puts a dashboard under the title of every open Story note, and takes it off any other. */

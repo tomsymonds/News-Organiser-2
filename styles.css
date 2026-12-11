@@ -41,7 +41,7 @@
 .no2-icon { flex: none; display: inline-flex; align-items: center; height: 1lh; color: var(--text-faint); }
 .no2-icon svg { width: 15px; height: 15px; }
 .no2-text { min-width: 0; overflow-wrap: anywhere; }
-.no2-dash a.internal-link { text-decoration: none; cursor: pointer; }
+.no2-dash a.internal-link, .no2-files a.internal-link { text-decoration: none; cursor: pointer; }
 .no2-sub { font-size: var(--font-ui-smaller); color: var(--text-muted); }
 .no2-sub span + span::before { content: "·"; margin: 0 5px; color: var(--text-faint); }
 .no2-sub .is-late { color: var(--text-error); }
@@ -107,3 +107,41 @@ body .no2-dash .metasks-view.metasks-view.metasks-view.metasks-embed { padding-b
 .is-phone .no2-form .no2-date input[type="text"] { padding-inline: 10px; }
 .is-mobile .no2-like { --no2-row: 38px; }
 .is-mobile .no2-like-row > button:not(.no2-like-open) { height: 32px; }
+
+/* File lists */
+.no2-files { padding-bottom: 14px; }
+.no2-dash:not(.no2-panel) .no2-files { padding-inline: var(--size-4-4); }
+.no2-files-top { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.no2-files-top input[type="search"] { flex: 1 1 100px; min-width: 0; width: auto; height: var(--input-height); margin: 0; }
+.no2-files-top .dropdown { flex: none; width: auto; }
+.no2-facet { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.no2-facet-name { flex: none; width: 62px; font-size: var(--font-ui-smaller); color: var(--text-muted); }
+.no2-pills { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.no2-files button.no2-pill, .no2-files button.no2-more-tags { flex: none; height: auto; padding: 2px 9px; border: 1px solid var(--background-modifier-border); border-radius: 999px; background: none; box-shadow: none; color: var(--text-muted); font-size: var(--font-ui-smaller); white-space: nowrap; cursor: pointer; }
+.no2-files button.no2-more-tags { border-color: transparent; color: var(--text-accent); }
+.no2-files button.no2-pill:hover { color: var(--text-normal); background: var(--background-modifier-hover); }
+.no2-files button.no2-pill[aria-pressed="true"] { border-color: transparent; background: color-mix(in srgb, var(--interactive-accent) 18%, transparent); color: var(--text-accent); }
+.no2-files button.no2-pill.is-dim { opacity: 0.45; }
+.no2-files-count { display: flex; align-items: center; justify-content: space-between; min-height: 26px; font-size: var(--font-ui-smaller); color: var(--text-muted); }
+.no2-files button.no2-clear { height: auto; padding: 2px 8px; background: none; box-shadow: none; color: var(--text-accent); font-size: var(--font-ui-smaller); }
+/* In a dashboard the list scrolls in its own space, so the story's text isn't pushed far down. */
+.no2-dash .no2-results { max-height: min(50vh, 460px); overflow-y: auto; }
+.no2-group { padding-inline-start: 10px; }
+.no2-group-head { display: flex; align-items: center; gap: 4px; padding-top: 4px; font-size: var(--font-ui-small); color: var(--text-muted); }
+.no2-group-head.is-level-0 { font-weight: var(--font-semibold); color: var(--text-normal); }
+.no2-files button.no2-fold { display: inline-flex; height: auto; padding: 2px; background: none; box-shadow: none; color: var(--text-faint); cursor: pointer; }
+.no2-fold svg { width: 14px; height: 14px; transition: transform 150ms ease; }
+.no2-group-head.is-open .no2-fold svg { transform: rotate(90deg); }
+.no2-fold-name { cursor: pointer; }
+.no2-tally { color: var(--text-faint); font-size: var(--font-ui-smaller); font-weight: normal; }
+.no2-about { margin-inline-start: 8px; font-size: var(--font-ui-smaller); color: var(--text-faint); }
+.no2-about span + span { margin-inline-start: 6px; }
+.no2-results .no2-more { margin-top: 8px; }
+.is-mobile .no2-files-top input[type="search"], .is-mobile .no2-files-top .dropdown { font-size: 16px; }
+.is-mobile .no2-files button.no2-pill { padding: 6px 12px; }
+.is-mobile .no2-files button.no2-fold { padding: 8px; }
+/* On a phone each row of buttons is one line that slides sideways. */
+.is-phone .no2-facet { display: block; }
+.is-phone .no2-facet-name { display: none; }
+.is-phone .no2-pills { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.is-phone .no2-pills::-webkit-scrollbar { display: none; }

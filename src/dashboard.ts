@@ -1,29 +1,23 @@
-import { Component, Keymap, MarkdownRenderer, Menu, Platform, setIcon } from "obsidian";
+import { Component, MarkdownRenderer, Menu, Platform, setIcon } from "obsidian";
 import type NewsOrganiser from "./main";
-import { Card, baseName } from "./card";
+import { Card, baseName, isType } from "./card";
+import { FileList } from "./fileList";
+import { Place, empty, keepClicks, link, row, typeIcon } from "./rows";
 import { FORM_TYPES } from "./newNote";
 import { files, groupByStory, groupByType, isForToday, openTasks, shortDate, summary } from "./lists";
 
 export type Scope = { kind: "story"; path: string } | { kind: "today"; path: string };
 
-type Tab = "today" | "tasks";
+type Tab = "today" | "tasks" | "files" | "scripts";
 const TABS: { id: Tab; label: string }[] = [
   { id: "today", label: "Today" },
   { id: "tasks", label: "Tasks" },
+  { id: "files", label: "Files" },
+  { id: "scripts", label: "Scripts" },
 ];
 
 /** How many rows a list shows before "Show all". */
 const ROWS = 40;
-
-const ICONS: Record<string, string> = {
-  story: "newspaper",
-  note: "notepad-text",
-  person: "user",
-  organisation: "building-2",
-  event: "calendar",
-  script: "scroll-text",
-  log: "logs",
-};
 
 /** A dashboard: a bar that is always there, with a summary, and a body that slides open under it. */
 export class Dashboard extends Component {
@@ -34,6 +28,7 @@ export class Dashboard extends Component {
   private tasksEl: HTMLElement | null = null;
   /** The MeTasks list, which redraws itself, so it is drawn once and left alone. */
   private meTasks: Component | null = null;
+  private list: FileList | null = null;
   private drawnTab: string | null = null;
   private showAll = false;
 
@@ -53,10 +48,7 @@ export class Dashboard extends Component {
   onload() {
     this.plugin.dashboards.add(this);
     this.el.addClass("no2-dash", `is-${this.scope.kind}`);
-    // In Live Preview a click in a code block would open its source: keep clicks in here.
-    for (const type of ["mousedown", "mouseup", "click", "pointerdown"] as const) {
-      this.registerDomEvent(this.el, type, (ev) => ev.stopPropagation());
-    }
+    keepClicks(this, this.el);
     const head = this.el.createDiv({ cls: "no2-head" });
     this.bar = head.createEl("button", { cls: "no2-bar" });
     setIcon(this.bar.createSpan({ cls: "no2-chevron" }), "chevron-right");
@@ -83,7 +75,7 @@ export class Dashboard extends Component {
       menu.addItem((item) =>
         item
           .setTitle(type === "Log" ? "Log entry" : type)
-          .setIcon(ICONS[type.toLowerCase()] ?? "file")
+          .setIcon(typeIcon(type))
           .onClick(() => this.plugin.openForm(type, this.scope.kind === "story" ? { story: baseName(this.scope.path) } : {})),
       );
     menu.showAtMouseEvent(ev);
@@ -106,10 +98,15 @@ export class Dashboard extends Component {
     this.bar.setAttr("aria-expanded", String(open));
     this.drawSummary();
     if (!open || !this.plugin.index.ready) return;
-    const tab = this.scope.kind === "story" && this.view.tab === "tasks" ? "tasks" : "today";
+    const tab = (this.scope.kind === "story" && TABS.find((t) => t.id === this.view.tab)?.id) || "today";
     if (this.drawnTab !== tab) this.drawBody(tab);
     this.drawFiles();
     this.drawTasks(tab);
+    this.list?.refresh();
+  }
+
+  private get at(): Place {
+    return { app: this.plugin.app, path: this.scope.path, owner: this };
   }
 
   private storyCards(): Card[] {
@@ -136,6 +133,8 @@ export class Dashboard extends Component {
 
   private drawBody(tab: Tab) {
     this.dropMeTasks();
+    if (this.list) this.removeChild(this.list);
+    this.list = null;
     this.body.empty();
     this.filesEl = this.tasksEl = null;
     this.drawnTab = tab;
@@ -149,6 +148,19 @@ export class Dashboard extends Component {
           this.refresh();
         });
       }
+    }
+    if (tab === "files" || tab === "scripts") {
+      this.list = this.addChild(
+        new FileList(this.plugin, this.body.createDiv(), {
+          cards: () => files(this.storyCards(), this.scope.path).filter((c) => tab === "files" || isType(c, "Script")),
+          oneType: tab === "scripts",
+          byStory: false,
+          path: this.scope.path,
+          load: () => this.plugin.state.list(this.key, tab),
+          save: (v) => this.plugin.state.updateList(this.key, tab, v),
+        }),
+      );
+      return;
     }
     const columns = this.body.createDiv({ cls: "no2-columns" });
     const tasks = this.section(columns, tab === "tasks" ? "All open tasks" : "Tasks");
@@ -192,9 +204,9 @@ export class Dashboard extends Component {
     if (!list.length) empty(el, tab === "tasks" ? "No open tasks" : "No tasks today");
     for (const c of list) {
       const t = c.task!;
-      const row = this.row(el, c, t.status === "wait" ? "pause" : "circle");
-      if (t.next) row.createDiv({ cls: "no2-sub", text: t.next });
-      const notes = row.createDiv({ cls: "no2-sub" });
+      const text = row(this.at, el, c, t.status === "wait" ? "pause" : "circle");
+      if (t.next) text.createDiv({ cls: "no2-sub", text: t.next });
+      const notes = text.createDiv({ cls: "no2-sub" });
       if (t.status === "wait") notes.createSpan({ text: "Waiting" });
       if (t.do) notes.createSpan({ text: `${t.status === "wait" ? "Review" : "Do"} ${shortDate(t.do, today)}` });
       if (t.deadline) notes.createSpan({ text: `Deadline ${shortDate(t.deadline, today)}`, cls: t.deadline <= today ? "is-late" : "" });
@@ -216,7 +228,7 @@ export class Dashboard extends Component {
       left -= shown.length;
       if (!shown.length) return;
       parent.createDiv({ cls: "no2-type", text: label });
-      for (const c of shown) this.row(parent, c, ICONS[c.type.toLowerCase()] ?? "file");
+      for (const c of shown) row(this.at, parent, c);
     };
     if (this.scope.kind === "story") for (const g of groupByType(list)) draw(g.cards, g.label, el);
     else
@@ -224,7 +236,7 @@ export class Dashboard extends Component {
         if (left > 0) {
           const head = el.createDiv({ cls: "no2-story" });
           if (s.story === null) head.setText("No story");
-          else this.link(head, s.story, s.story);
+          else link(this.at, head, s.story, s.story);
         }
         for (const g of s.types) draw(g.cards, g.label, el);
       }
@@ -236,33 +248,4 @@ export class Dashboard extends Component {
       });
     }
   }
-
-  private row(parent: HTMLElement, c: Card, icon: string): HTMLElement {
-    const row = parent.createDiv({ cls: "no2-row" });
-    setIcon(row.createSpan({ cls: "no2-icon" }), icon);
-    const text = row.createDiv({ cls: "no2-text" });
-    this.link(text, c.title, c.path);
-    return text;
-  }
-
-  /** A link that opens like any other in Obsidian: Cmd-click for a new tab, hover for a preview. */
-  private link(parent: HTMLElement, text: string, target: string) {
-    const app = this.plugin.app;
-    const a = parent.createEl("a", { cls: "internal-link", text, href: target });
-    const open = (ev: MouseEvent) => {
-      if (ev.type === "auxclick" && ev.button !== 1) return;
-      ev.preventDefault();
-      ev.stopPropagation();
-      void app.workspace.openLinkText(target, this.scope.path, Keymap.isModEvent(ev));
-    };
-    a.addEventListener("click", open);
-    a.addEventListener("auxclick", open);
-    a.addEventListener("mouseover", (event) => {
-      app.workspace.trigger("hover-link", { event, source: "preview", hoverParent: this, targetEl: a, linktext: target, sourcePath: this.scope.path });
-    });
-  }
-}
-
-function empty(el: HTMLElement, text: string) {
-  el.createDiv({ cls: "no2-empty", text });
 }

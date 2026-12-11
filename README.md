@@ -11,3 +11,5 @@ Dashboards for working on news stories in Obsidian. The spec is "News Organiser 
 `src/card.ts` and `src/noteIndex.ts` are the index of notes; `src/dashboard.ts` draws both dashboards.
 
 Forms: `src/form.ts` is the one form for every type; `src/newNote.ts` decides what's saved; `src/eventDate.ts` finds dates in text; `src/similar.ts` finds similar titles. Categories are set in the plugin's settings.
+
+File lists: `src/fileFilter.ts` filters, sorts and groups; `src/fileList.ts` draws a list. They're in the Story dashboard, and in a `news-files` code block, which can have `story:` and `type:` lines.

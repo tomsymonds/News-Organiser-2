@@ -1,6 +1,10 @@
+import { ListView, readListView } from "./fileFilter";
+
 export interface DashView {
   open: boolean;
   tab: string;
+  /** How each of its file lists was left. */
+  lists?: Record<string, ListView>;
 }
 
 /** How each dashboard was left, by note path. Kept on this device only. */
@@ -11,7 +15,9 @@ export class DashState {
     this.views = {};
     if (!saved || typeof saved !== "object" || Array.isArray(saved)) return;
     for (const [path, v] of Object.entries(saved as Record<string, Partial<DashView> | null>)) {
-      if (v && typeof v.open === "boolean") this.views[path] = { open: v.open, tab: typeof v.tab === "string" ? v.tab : "today" };
+      if (!v || typeof v.open !== "boolean") continue;
+      this.views[path] = { open: v.open, tab: typeof v.tab === "string" ? v.tab : "today" };
+      if (v.lists && typeof v.lists === "object") this.views[path].lists = Object.fromEntries(Object.entries(v.lists).map(([k, l]) => [k, readListView(l)]));
     }
   }
 
@@ -22,6 +28,14 @@ export class DashState {
   update(path: string, patch: Partial<DashView>) {
     this.views[path] = { ...this.get(path), ...patch };
     this.save(this.views);
+  }
+
+  list(path: string, name: string): ListView {
+    return readListView(this.get(path).lists?.[name]);
+  }
+
+  updateList(path: string, name: string, list: ListView) {
+    this.update(path, { lists: { ...this.get(path).lists, [name]: list } });
   }
 
   /** Covers a renamed folder too, since every note in it reports its own rename. */
