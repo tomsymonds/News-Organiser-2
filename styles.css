@@ -86,9 +86,6 @@ body .no2-dash .metasks-view.metasks-view.metasks-view.metasks-embed { padding-b
 .no2-form button.no2-like-open:hover { background: var(--background-modifier-hover); }
 .no2-like-open span { display: block; overflow-wrap: anywhere; }
 .no2-like-row > button:not(.no2-like-open) { flex: none; font-size: var(--font-ui-smaller); }
-.no2-outlets { display: flex; flex-wrap: wrap; gap: 6px; }
-.no2-form button.no2-outlet { height: auto; padding: 4px 10px; border-radius: 999px; font-size: var(--font-ui-small); }
-.no2-form button.no2-outlet[aria-pressed="true"] { background: var(--interactive-accent); color: var(--text-on-accent); }
 .no2-check { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: var(--font-ui-small); }
 .no2-check input { margin: 0; }
 .no2-date { display: grid; grid-template-columns: 1fr 1fr 1.4fr auto; gap: 6px; }

@@ -20,7 +20,6 @@ export interface Draft {
   category: string;
   tags: string;
   alias: string;
-  outlets: string[];
   oj: boolean;
   showWords: boolean;
   date: FuzzyDate;
@@ -30,7 +29,7 @@ export interface Draft {
 
 export const emptyDraft = (): Draft => ({
   title: "", text: "", stories: [], people: [], organisations: [], category: "", tags: "", alias: "",
-  outlets: [], oj: false, showWords: false, date: { ...NO_DATE }, source: null,
+  oj: false, showWords: false, date: { ...NO_DATE }, source: null,
 });
 
 /** Makes a name safe as a file name on every device, and in a link. */
@@ -120,7 +119,6 @@ export function frontmatter(props: [string, Value][]): string {
 /** The whole of a new note. */
 export function noteFile(type: FormType, d: Draft, now = new Date()): string {
   const top = frontmatter(properties(type, d, now));
-  if (type === "Script") return top + (d.outlets.length ? `\n${d.outlets.map((o) => `#${o}\n\n\n`).join("\n")}` : "\n");
   if (type === "Note") return d.text.trim() ? `${top}\n${d.text.trim()}\n` : top;
   return top;
 }

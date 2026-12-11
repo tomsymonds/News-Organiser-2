@@ -75,9 +75,9 @@ Hello
     const f = noteFile("Event", d, now);
     expect(f).toContain('day:\nmonth: 4\nyear: 2026\nclosestDate: 2026-04-01\ndescription: "Inquiry: part 1/2"\nsource: "[[Memo]]"\n');
   });
-  it("gives each outlet in a script its own section", () => {
-    const f = noteFile("Script", { ...emptyDraft(), title: "Leak", outlets: ["AMBulls", "Six"], oj: true }, now);
-    expect(f).toMatch(/OJ: true\nshowWords: false\n---\n\n#AMBulls\n\n\n\n#Six\n\n\n$/);
+  it("leaves a script's body blank, for outlet tags to be typed in", () => {
+    const f = noteFile("Script", { ...emptyDraft(), title: "Leak", oj: true }, now);
+    expect(f).toMatch(/OJ: true\nshowWords: false\n---\n$/);
   });
   it("quotes values that YAML would misread", () => {
     expect(noteFile("Note", { ...emptyDraft(), title: "x", category: "yes" }, now)).toContain('category: "yes"');

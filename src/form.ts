@@ -176,16 +176,6 @@ export class NoteForm extends Modal {
 
   private script(parent: HTMLElement) {
     const d = this.draft;
-    const el = parent.createDiv({ cls: "no2-field" });
-    el.createEl("label", { text: "Outlets" });
-    const box = el.createDiv({ cls: "no2-outlets" });
-    for (const o of this.plugin.settings.outlets) {
-      const b = box.createEl("button", { cls: "no2-outlet", text: o, attr: { type: "button", "aria-pressed": String(d.outlets.includes(o)) } });
-      b.addEventListener("click", () => {
-        d.outlets = d.outlets.includes(o) ? d.outlets.filter((x) => x !== o) : [...d.outlets, o];
-        b.setAttr("aria-pressed", String(d.outlets.includes(o)));
-      });
-    }
     const check = (label: string, value: boolean, set: (v: boolean) => void) => {
       const l = parent.createEl("label", { cls: "no2-check" });
       const c = l.createEl("input", { type: "checkbox" });
