@@ -170,3 +170,18 @@ body .no2-dash .metasks-view.metasks-view.metasks-view.metasks-embed { padding-b
 .no2-name .setting-item { padding: 8px 0; border: 0; }
 .no2-shared { display: inline-flex; margin-inline-end: 4px; vertical-align: -1px; }
 .no2-shared svg { width: 11px; height: 11px; }
+
+/* Timeline */
+.no2-timeline .no2-files-top { justify-content: space-between; }
+.no2-entry { display: flex; align-items: flex-start; gap: 8px; padding: 4px 0; }
+.no2-when { flex: none; width: 82px; font-size: var(--font-ui-smaller); line-height: 1.5; color: var(--text-muted); }
+.no2-time { color: var(--text-faint); }
+.no2-entry .no2-icon { flex: none; }
+.no2-entry .no2-text { flex: 1 1 0; }
+/* A log entry is writing, so it isn't coloured as a link until it's pointed at. */
+.no2-files .no2-entry.is-log a.internal-link { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; white-space: pre-line; color: var(--text-normal); font-weight: var(--font-normal); }
+.no2-files .no2-entry.is-log a.internal-link:hover { color: var(--text-accent); }
+.no2-undated { padding-top: 8px; font-size: var(--font-ui-smaller); color: var(--text-muted); }
+.is-phone .no2-when { width: 78px; white-space: nowrap; }
+.no2-timeline .no2-files-top .no2-pills { flex: 1 1 0; }
+.is-phone .no2-dash button.no2-tab { flex: 1 1 auto; }

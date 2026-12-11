@@ -1,10 +1,12 @@
 import { ListView, readListView } from "./fileFilter";
+import { TimelineView, readTimelineView } from "./timeline";
 
 export interface DashView {
   open: boolean;
   tab: string;
   /** How each of its file lists was left. */
   lists?: Record<string, ListView>;
+  timeline?: TimelineView;
 }
 
 /** How each dashboard was left, by note path. Kept on this device only. */
@@ -18,6 +20,7 @@ export class DashState {
       if (!v || typeof v.open !== "boolean") continue;
       this.views[path] = { open: v.open, tab: typeof v.tab === "string" ? v.tab : "today" };
       if (v.lists && typeof v.lists === "object") this.views[path].lists = Object.fromEntries(Object.entries(v.lists).map(([k, l]) => [k, readListView(l)]));
+      if (v.timeline) this.views[path].timeline = readTimelineView(v.timeline);
     }
   }
 
@@ -36,6 +39,10 @@ export class DashState {
 
   updateList(path: string, name: string, list: ListView) {
     this.update(path, { lists: { ...this.get(path).lists, [name]: list } });
+  }
+
+  timeline(path: string): TimelineView {
+    return readTimelineView(this.get(path).timeline);
   }
 
   /** Covers a renamed folder too, since every note in it reports its own rename. */

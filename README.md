@@ -17,3 +17,5 @@ File lists: `src/fileFilter.ts` filters, sorts and groups; `src/fileList.ts` dra
 New tasks use MeTasks' own form (`openNewTask`), with the story filled in. MeTasks has to be in Work mode for tasks to have stories.
 
 Saved views (`src/savedViews.ts`) belong to a story and are kept by its name in `data.json`, which syncs. How each list was left is kept on the device instead.
+
+Timeline: `src/timeline.ts` reads Events, Log entries, finished MeTasks steps and tasks, and Daily Notes that link to the story, and puts them in weeks then months; `src/timelineList.ts` draws it.

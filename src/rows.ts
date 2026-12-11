@@ -30,18 +30,18 @@ export function row(at: Place, parent: HTMLElement, c: Card, icon = typeIcon(c.t
 }
 
 /** A link that opens like any other in Obsidian: Cmd-click for a new tab, hover for a preview. */
-export function link({ app, path, owner }: Place, parent: HTMLElement, text: string, target: string) {
+export function link({ app, path, owner }: Place, parent: HTMLElement, text: string, target: string, line: number | null = null) {
   const a = parent.createEl("a", { cls: "internal-link", text, href: target });
   const open = (ev: MouseEvent) => {
     if (ev.type === "auxclick" && ev.button !== 1) return;
     ev.preventDefault();
     ev.stopPropagation();
-    void app.workspace.openLinkText(target, path, Keymap.isModEvent(ev));
+    void app.workspace.openLinkText(target, path, Keymap.isModEvent(ev), line === null ? undefined : { eState: { line } });
   };
   a.addEventListener("click", open);
   a.addEventListener("auxclick", open);
   a.addEventListener("mouseover", (event) => {
-    app.workspace.trigger("hover-link", { event, source: "preview", hoverParent: owner, targetEl: a, linktext: target, sourcePath: path });
+    app.workspace.trigger("hover-link", { event, source: "preview", hoverParent: owner, targetEl: a, linktext: target, sourcePath: path, ...(line === null ? {} : { state: { scroll: line } }) });
   });
 }
 

@@ -9,7 +9,7 @@ export interface FuzzyDate {
 
 export const NO_DATE: FuzzyDate = { day: null, month: null, year: null };
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** Words before a date that go with it: "on 3 May", "in early 2019". */
 const LEAD = /(?:^|\s)(?:(?:on|in|by|during|since|from)\s+)?(?:(?:early|mid|late)[\s-]+)?$/i;

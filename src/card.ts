@@ -1,3 +1,4 @@
+import { FuzzyDate, MONTHS, validDate } from "./eventDate";
 /** One note's entry in the index: its properties, never its text. */
 export interface Card {
   path: string;
@@ -19,6 +20,8 @@ export interface Card {
   mtime: number;
   /** Set when the note is a MeTasks task. */
   task: TaskInfo | null;
+  /** Set when the note is an Event. */
+  event: { date: FuzzyDate | null; description: string } | null;
 }
 
 export interface TaskInfo {
@@ -29,6 +32,8 @@ export interface TaskInfo {
   priority: boolean;
   /** Which of its story's MeTasks sections it's in. */
   section: string | null;
+  /** The day it was done. */
+  finished: string | null;
 }
 
 export interface NoteSource {
@@ -110,7 +115,32 @@ function readTask(fm: Map<string, unknown>): TaskInfo | null {
     next: strings(fm.get("next"))[0] ?? null,
     priority: fm.get("priority") === true,
     section: strings(fm.get("section"))[0] ?? null,
+    finished: day(fm.get("finished")),
   };
+}
+
+/**
+ * An Event's date, which may be only a month or a year. If its properties don't say, its name might;
+ * closestDate comes last, as it has a day even when the day isn't known.
+ */
+function readEvent(fm: Map<string, unknown>, title: string): Card["event"] {
+  const num = (k: string) => {
+    const v = fm.get(k);
+    const n = typeof v === "number" ? v : typeof v === "string" && v.trim() ? Number(v) : NaN;
+    return Number.isInteger(n) ? n : null;
+  };
+  const description = strings(fm.get("description"))[0] ?? "";
+  let date: FuzzyDate = { day: num("day"), month: num("month"), year: num("year") };
+  if (date.month === null) date.day = null;
+  if (date.year !== null && validDate(date)) return { date, description };
+  const m = /^(?:(?:(\d{1,2}) )?([A-Z][a-z]{2}) )?(\d{4}) •/.exec(title);
+  if (m) {
+    date = { day: m[1] ? +m[1] : null, month: m[2] ? MONTHS.indexOf(m[2]) + 1 : null, year: +m[3] };
+    if (date.month !== 0 && validDate(date)) return { date, description };
+  }
+  const iso = day(fm.get("closestdate"));
+  const [y, mo, d] = iso?.split("-").map(Number) ?? [];
+  return { date: iso ? { day: d, month: mo, year: y } : null, description };
 }
 
 export function makeCard(src: NoteSource): Card {
@@ -137,6 +167,7 @@ export function makeCard(src: NoteSource): Card {
     ctime: src.ctime,
     mtime: src.mtime,
     task: readTask(fm),
+    event: /^event$/i.test(strings(fm.get("type"))[0] ?? "") ? readEvent(fm, baseName(src.path)) : null,
   };
 }
 

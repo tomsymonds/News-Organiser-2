@@ -2,16 +2,18 @@ import { Component, MarkdownRenderer, Menu, Platform, setIcon } from "obsidian";
 import type NewsOrganiser from "./main";
 import { Card, baseName, isType } from "./card";
 import { FileList } from "./fileList";
+import { TimelineList } from "./timelineList";
 import { Place, empty, keepClicks, link, row, typeIcon } from "./rows";
 import { FORM_TYPES } from "./newNote";
 import { files, groupBySection, groupByStory, groupByType, isForToday, openTasks, shortDate, summary } from "./lists";
 
 export type Scope = { kind: "story"; path: string } | { kind: "today"; path: string };
 
-type Tab = "today" | "tasks" | "files" | "scripts";
+type Tab = "today" | "tasks" | "timeline" | "files" | "scripts";
 const TABS: { id: Tab; label: string }[] = [
   { id: "today", label: "Today" },
   { id: "tasks", label: "Tasks" },
+  { id: "timeline", label: "Timeline" },
   { id: "files", label: "Files" },
   { id: "scripts", label: "Scripts" },
 ];
@@ -28,7 +30,7 @@ export class Dashboard extends Component {
   private tasksEl: HTMLElement | null = null;
   /** The MeTasks list, which redraws itself, so it is drawn once and left alone. */
   private meTasks: Component | null = null;
-  private list: FileList | null = null;
+  private list: FileList | TimelineList | null = null;
   private drawnTab: string | null = null;
   private showAll = false;
 
@@ -150,6 +152,17 @@ export class Dashboard extends Component {
           this.refresh();
         });
       }
+    }
+    if (tab === "timeline") {
+      this.list = this.addChild(
+        new TimelineList(this.plugin, this.body.createDiv(), {
+          story: baseName(this.scope.path),
+          path: this.scope.path,
+          load: () => this.plugin.state.timeline(this.key),
+          save: (timeline) => this.plugin.state.update(this.key, { timeline }),
+        }),
+      );
+      return;
     }
     if (tab === "files" || tab === "scripts") {
       this.list = this.addChild(
