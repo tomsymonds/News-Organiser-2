@@ -177,7 +177,6 @@ export class FileList extends Component {
     b.addEventListener("click", fold);
     if (g.story) link(this.at, head.createSpan(), g.label, g.story);
     else head.createSpan({ cls: "no2-fold-name", text: g.label }).addEventListener("click", fold);
-    head.createSpan({ cls: "no2-tally", text: String(g.count) });
   }
 
   private drawRow(parent: HTMLElement, c: Card) {
