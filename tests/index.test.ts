@@ -27,6 +27,14 @@ describe("cards", () => {
     for (const key of ["story", "stories", "Stories", "Story"]) expect(card("Notes/a.md", { [key]: "[[Leak]]" }).stories).toEqual(["leak"]);
     expect(card("a.md", { Stories: [], stories: ["[[Leak]]"] }).stories).toEqual(["leak"]);
   });
+  it("accepts properties it doesn't know, of any kind, and leaves them alone and out of the index", () => {
+    const spec = { type: "Note", stories: ["[[Leak]]"], created: "2026-12-10" };
+    const extra = { Author: ["[[Jo Bloggs]]"], source: "https://example.com", rating: 4, odd: { deep: [null, { a: 1 }] }, constructor: "x", empty: null };
+    const fm = { ...spec, ...extra };
+    const before = JSON.stringify(fm);
+    expect(card("Clippings/a.md", fm)).toEqual(card("Clippings/a.md", spec));
+    expect(JSON.stringify(fm)).toBe(before);
+  });
   it("uses the created property, else the file's date", () => {
     expect(card("a.md", { created: "2025-03-02T10:00" }).created).toBe("2025-03-02");
     expect(card("a.md", { created: "2025-02-31" }).created).toBe("2026-12-11");
