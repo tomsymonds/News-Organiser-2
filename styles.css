@@ -187,3 +187,9 @@ body .no2-dash .metasks-view.metasks-view.metasks-view.metasks-embed { padding-b
 .is-phone .no2-dash button.no2-tab { flex: 1 1 auto; }
 .no2-metasks-full { padding: 0 var(--size-4-4) 8px; }
 .no2-panel .no2-metasks-full { padding-inline: 0; }
+
+/* Text sizes as MeTasks has them: titles at full size, headings at 0.8 and details at 0.72. */
+.no2-dash, .no2-files { --no2-title: var(--font-text-size, 16px); --no2-group: calc(var(--font-text-size, 16px) * 0.8); --no2-meta: calc(var(--font-text-size, 16px) * 0.72); }
+.no2-row, .no2-row a.internal-link, .no2-entry .no2-text > a.internal-link, .no2-empty, .no2-files .no2-empty { font-size: var(--no2-title); }
+.no2-heading, .no2-type, .no2-task-section, .no2-group-head, .no2-group-head.is-level-0, .no2-facet-name, .no2-files-count { font-size: var(--no2-group); }
+.no2-sub, .no2-about, .no2-when, .no2-time, .no2-tally { font-size: var(--no2-meta); }
