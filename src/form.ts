@@ -11,6 +11,9 @@ const LABELS: Record<FormType, string> = { Note: "Note", Person: "Person", Organ
 /** The notes you go straight into after making them. */
 const OPENS: FormType[] = ["Note", "Script"];
 
+/** How many similar notes are shown. The space for them in styles.css is for this many. */
+const LIKE = 3;
+
 /** One form for every type of note. Switching type keeps what's been typed. */
 export class NoteForm extends Modal {
   private fields!: HTMLElement;
@@ -257,12 +260,16 @@ export class NoteForm extends Modal {
     el.empty();
     const d = this.type === "Event" ? this.final() : this.draft;
     const found = similar(this.plugin.index.all(), d.title, this.type);
-    if (!found.length) return;
-    el.createDiv({ cls: "no2-heading", text: `Similar ${this.type === "Person" ? "people" : `${this.type.toLowerCase()}s`}` });
-    for (const c of found) {
+    // The space is the same size whatever's found, so the form doesn't move as you type.
+    const kind = this.type === "Person" ? "people" : `${this.type.toLowerCase()}s`;
+    const head = el.createDiv({ cls: "no2-like-head" });
+    head.createSpan({ cls: "no2-heading", text: found.length || d.title.trim().length < 2 ? `Similar ${kind}` : `No similar ${kind}` });
+    if (found.length > LIKE) head.createSpan({ cls: "no2-sub", text: `Showing ${LIKE} of ${found.length}` });
+    for (const c of found.slice(0, LIKE)) {
       const row = el.createDiv({ cls: "no2-like-row" });
       const open = row.createEl("button", { cls: "no2-like-open", attr: { type: "button" } });
-      open.createSpan({ text: c.title });
+      open.setAttr("title", c.title);
+      open.createSpan({ cls: "no2-like-title", text: c.title });
       if (c.storyNames.length) open.createSpan({ cls: "no2-sub", text: c.storyNames.slice(0, 2).join(" · ") });
       open.addEventListener("click", (ev) => {
         this.close();

@@ -79,13 +79,16 @@ body .no2-dash .metasks-view.metasks-view.metasks-view.metasks-embed { padding-b
 .no2-choice { padding: 5px 8px; cursor: pointer; font-size: var(--font-ui-small); }
 .no2-choice.is-selected, .no2-choice:hover { background: var(--background-modifier-hover); }
 .no2-choices .no2-empty { padding: 5px 8px; }
-.no2-like:empty { display: none; }
-.no2-like { margin: -4px 0 12px; }
-.no2-like-row { display: flex; align-items: center; gap: 8px; }
-.no2-form button.no2-like-open { flex: 1 1 0; min-width: 0; display: block; height: auto; padding: 4px 8px; background: none; box-shadow: none; text-align: start; white-space: normal; }
+.no2-like { --no2-row: 28px; height: calc(22px + 3 * var(--no2-row)); margin: -4px 0 12px; overflow: hidden; }
+.no2-like-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 22px; white-space: nowrap; }
+.no2-like-head .no2-heading { padding: 0; }
+.no2-like-row { display: flex; align-items: center; gap: 8px; height: var(--no2-row); }
+.no2-form button.no2-like-open { flex: 1 1 0; min-width: 0; display: flex; align-items: baseline; justify-content: flex-start; gap: 8px; height: 100%; padding: 3px 6px; background: none; box-shadow: none; }
 .no2-form button.no2-like-open:hover { background: var(--background-modifier-hover); }
-.no2-like-open span { display: block; overflow-wrap: anywhere; }
-.no2-like-row > button:not(.no2-like-open) { flex: none; font-size: var(--font-ui-smaller); }
+.no2-like-open span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.no2-like-open .no2-like-title { flex: 0 1 auto; min-width: 0; }
+.no2-like-open .no2-sub { flex: 1 1000 0; min-width: 0; text-align: start; }
+.no2-like-row > button:not(.no2-like-open) { flex: none; height: 24px; padding: 0 8px; font-size: var(--font-ui-smaller); }
 .no2-check { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: var(--font-ui-small); }
 .no2-check input { margin: 0; }
 .no2-date { display: grid; grid-template-columns: 1fr 1fr 1.4fr auto; gap: 6px; }
@@ -102,3 +105,5 @@ body .no2-dash .metasks-view.metasks-view.metasks-view.metasks-embed { padding-b
 .is-mobile .no2-choice { padding: 10px; }
 .is-phone .no2-buttons button { flex: 1; }
 .is-phone .no2-form .no2-date input[type="text"] { padding-inline: 10px; }
+.is-mobile .no2-like { --no2-row: 38px; }
+.is-mobile .no2-like-row > button:not(.no2-like-open) { height: 32px; }

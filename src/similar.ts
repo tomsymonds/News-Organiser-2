@@ -49,7 +49,7 @@ function score(query: string[], title: string[]): number {
 }
 
 /** Notes with titles or other names like the one being typed, closest first. Only notes of the given type. */
-export function similar(cards: Iterable<Card>, typed: string, type: string, limit = 5): Card[] {
+export function similar(cards: Iterable<Card>, typed: string, type: string, limit = Infinity): Card[] {
   const all = words(typed);
   const main = all.filter((w) => !COMMON.has(w));
   const query = main.length ? main : all;
