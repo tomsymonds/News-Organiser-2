@@ -1,0 +1,57 @@
+/* The Story dashboard sits above the note, which scrolls under it. */
+.view-content:has(> .no2-panel) { display: flex; flex-direction: column; }
+.view-content:has(> .no2-panel) > .markdown-source-view,
+.view-content:has(> .no2-panel) > .markdown-reading-view { flex: 1 1 auto; min-height: 0; }
+.no2-panel { flex: none; border-bottom: 1px solid var(--background-modifier-border); background: var(--background-primary); }
+.no2-dash.is-today { border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m); overflow: hidden; }
+
+.no2-dash button.no2-bar {
+  display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: 100%; height: auto; min-height: 36px;
+  padding: 6px var(--size-4-4); border: 0; border-radius: 0; background: none; box-shadow: none;
+  font-size: var(--font-ui-small); color: var(--text-muted); text-align: left; white-space: normal; cursor: pointer;
+}
+.no2-dash button.no2-bar:hover { background: var(--background-modifier-hover); }
+.no2-chevron { display: inline-flex; transition: transform 150ms ease; }
+.no2-chevron svg { width: 16px; height: 16px; }
+.no2-dash.is-open .no2-chevron { transform: rotate(90deg); }
+.no2-name { font-weight: var(--font-semibold); color: var(--text-normal); }
+.no2-summary { display: flex; flex-wrap: wrap; }
+.no2-summary span + span::before { content: "·"; margin: 0 6px; color: var(--text-faint); }
+
+.no2-slide { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 180ms ease; }
+.no2-dash.is-open .no2-slide { grid-template-rows: 1fr; }
+.no2-body { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 180ms; }
+.no2-dash.is-open .no2-body { visibility: visible; }
+.no2-panel.is-open .no2-body { max-height: 45vh; overflow-y: auto; }
+/* On a phone, the dashboard makes room for the keyboard while the note is being written. */
+.is-phone .view-content:has(.cm-editor.cm-focused) > .no2-panel .no2-slide { grid-template-rows: 0fr; }
+
+.no2-tabs { display: flex; gap: 4px; padding: 0 var(--size-4-4) 6px; }
+.no2-dash button.no2-tab { height: auto; padding: 3px 10px; border-radius: 999px; background: none; box-shadow: none; color: var(--text-muted); font-size: var(--font-ui-small); }
+.no2-dash button.no2-tab.is-active { background: color-mix(in srgb, var(--interactive-accent) 15%, transparent); color: var(--text-accent); }
+
+.no2-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px; padding: 0 var(--size-4-4) 14px; }
+.is-today .no2-columns { padding-top: 4px; }
+.no2-section { min-width: 0; }
+.no2-heading { font-size: var(--font-ui-smaller); font-weight: var(--font-semibold); color: var(--text-muted); padding: 2px 0 4px; }
+.no2-story { font-weight: var(--font-semibold); padding-top: 6px; }
+.no2-type { font-size: var(--font-ui-smaller); color: var(--text-faint); padding-top: 4px; }
+.no2-row { display: flex; gap: 8px; padding: 3px 0; font-size: var(--font-ui-medium); }
+.no2-icon { flex: none; display: inline-flex; padding-top: 3px; color: var(--text-faint); }
+.no2-icon svg { width: 15px; height: 15px; }
+.no2-text { min-width: 0; overflow-wrap: anywhere; }
+.no2-dash a.internal-link { text-decoration: none; cursor: pointer; }
+.no2-sub { font-size: var(--font-ui-smaller); color: var(--text-muted); }
+.no2-sub span + span::before { content: "·"; margin: 0 5px; color: var(--text-faint); }
+.no2-sub .is-late { color: var(--text-error); }
+.no2-empty { font-size: var(--font-ui-small); color: var(--text-faint); padding: 3px 0; }
+.no2-dash button.no2-more { margin-top: 6px; font-size: var(--font-ui-smaller); }
+.is-mobile .no2-dash button.no2-bar { min-height: 44px; }
+@media (prefers-reduced-motion: reduce) { .no2-slide, .no2-chevron, .no2-body { transition: none; } }
+/* MeTasks in a narrow space: its title's set width would become its height, and its room for a phone's floating tabs isn't needed. */
+.no2-dash .metasks-view.metasks-embed.metasks-compact .metasks-top > .metasks-header-title { flex: none; }
+body .no2-dash .metasks-view.metasks-view.metasks-view.metasks-embed { padding-bottom: 8px !important; }
+
+/* On a phone, Obsidian's own buttons float over the top of the note: the dashboard goes under them, and the note follows it. */
+.is-phone .view-content > .no2-panel { padding-top: var(--view-top-spacing-markdown, 0px); }
+.is-phone .view-content > .no2-panel ~ * { --view-top-spacing-markdown: 8px; }

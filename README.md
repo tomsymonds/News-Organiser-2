@@ -1,0 +1,11 @@
+# News Organiser 2
+
+Dashboards for working on news stories in Obsidian. The spec is "News Organiser 2.0" in the Dev vault.
+
+- **Story dashboard:** drawn at the top of every note with `type: Story`. Nothing is written to the note.
+- **Today dashboard:** a `news-today` code block, in any note.
+- **Open or close dashboard:** Cmd+Shift+D.
+
+`npm run build` type-checks and builds; `npm test` runs the tests.
+
+`src/card.ts` and `src/noteIndex.ts` are the index of notes; `src/dashboard.ts` draws both dashboards.

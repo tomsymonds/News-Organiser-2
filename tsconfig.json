@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "module": "ESNext", "target": "ES2018", "moduleResolution": "bundler",
+    "strict": true, "isolatedModules": true, "skipLibCheck": true,
+    "lib": ["DOM", "DOM.Iterable", "ES2021"]
+  },
+  "include": ["src/**/*.ts", "tests/**/*.ts"]
+}
