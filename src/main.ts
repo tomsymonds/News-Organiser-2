@@ -17,6 +17,8 @@ const STATE_KEY = "news-organiser-2-dashboards";
 interface MeTasks {
   settings?: { mode?: string };
   sectionsFor?: (story: string) => string[];
+  /** What its code block can do, beyond a single list. */
+  embedOptions?: string[];
   openNewTask?: (initial: { area?: string; title?: string }) => void;
 }
 
@@ -118,6 +120,12 @@ export default class NewsOrganiser extends Plugin {
     const meTasks = this.meTasks;
     if (meTasks?.settings?.mode !== "work" || typeof meTasks.sectionsFor !== "function") return [];
     return meTasks.sectionsFor(story);
+  }
+
+  /** Whether MeTasks' code block can show one story's tasks. */
+  get storyLists(): boolean {
+    const m = this.meTasks;
+    return m?.settings?.mode === "work" && Array.isArray(m.embedOptions) && m.embedOptions.includes("story") && m.embedOptions.includes("tabs-list");
   }
 
   /** The stories of the note being worked on: itself, if it's a Story. */

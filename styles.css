@@ -185,3 +185,5 @@ body .no2-dash .metasks-view.metasks-view.metasks-view.metasks-embed { padding-b
 .is-phone .no2-when { width: 78px; white-space: nowrap; }
 .no2-timeline .no2-files-top .no2-pills { flex: 1 1 0; }
 .is-phone .no2-dash button.no2-tab { flex: 1 1 auto; }
+.no2-metasks-full { padding: 0 var(--size-4-4) 8px; }
+.no2-panel .no2-metasks-full { padding-inline: 0; }

@@ -103,7 +103,8 @@ export class Dashboard extends Component {
     this.drawSummary();
     if (!open || !this.plugin.index.ready) return;
     const tab = (this.scope.kind === "story" && TABS.find((t) => t.id === this.view.tab)?.id) || "today";
-    if (this.drawnTab !== tab) this.drawBody(tab);
+    // MeTasks may gain story lists, or be turned off, while the dashboard is open.
+    if (this.drawnTab !== `${tab}:${this.plugin.storyLists}`) this.drawBody(tab);
     this.drawFiles();
     this.drawTasks(tab);
     this.list?.refresh();
@@ -141,7 +142,7 @@ export class Dashboard extends Component {
     this.list = null;
     this.body.empty();
     this.filesEl = this.tasksEl = null;
-    this.drawnTab = tab;
+    this.drawnTab = `${tab}:${this.plugin.storyLists}`;
     if (this.scope.kind === "story") {
       const tabs = this.body.createDiv({ cls: "no2-tabs" });
       for (const t of TABS) {
@@ -178,9 +179,16 @@ export class Dashboard extends Component {
       );
       return;
     }
+    const story = this.scope.kind === "story" ? baseName(this.scope.path) : null;
+    // MeTasks' own lists for the story, once it can show them.
+    if (tab === "tasks" && story && this.plugin.storyLists) {
+      this.drawMeTasks(this.body.createDiv({ cls: "no2-metasks-full" }), `story: ${story}\ntabs: priorities, upcoming, someday, all`);
+      return;
+    }
     const columns = this.body.createDiv({ cls: "no2-columns" });
     const tasks = this.section(columns, tab === "tasks" ? "All open tasks" : "Tasks");
-    if (this.scope.kind === "today") this.drawMeTasks(tasks);
+    if (!story) this.drawMeTasks(tasks, "tab: today\ntabs: false");
+    else if (this.plugin.storyLists) this.drawMeTasks(tasks, `story: ${story}\ntab: today\ntabs: false`);
     else this.tasksEl = tasks;
     if (tab === "today") this.filesEl = this.section(columns, "Files created today");
   }
@@ -197,13 +205,13 @@ export class Dashboard extends Component {
   }
 
   /** MeTasks' own list, through the code block anyone can put in a note. */
-  private drawMeTasks(el: HTMLElement) {
+  private drawMeTasks(el: HTMLElement, options: string) {
     if (!this.plugin.hasMeTasks) {
       empty(el, "Turn on the MeTasks plugin to see your tasks here.");
       return;
     }
     this.meTasks = this.addChild(new Component());
-    void MarkdownRenderer.render(this.plugin.app, "```metasks\ntab: today\ntabs: false\n```", el, this.scope.path, this.meTasks);
+    void MarkdownRenderer.render(this.plugin.app, "```metasks\n" + options + "\n```", el, this.scope.path, this.meTasks);
   }
 
   /**
