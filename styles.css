@@ -37,7 +37,8 @@
 .no2-story { font-weight: var(--font-semibold); padding-top: 6px; }
 .no2-type { font-size: var(--font-ui-smaller); color: var(--text-faint); padding-top: 4px; }
 .no2-row { display: flex; gap: 8px; padding: 3px 0; font-size: var(--font-ui-medium); }
-.no2-icon { flex: none; display: inline-flex; padding-top: 3px; color: var(--text-faint); }
+/* As tall as a line of the title, whatever the theme or text size, so the icon is level with it. */
+.no2-icon { flex: none; display: inline-flex; align-items: center; height: 1lh; color: var(--text-faint); }
 .no2-icon svg { width: 15px; height: 15px; }
 .no2-text { min-width: 0; overflow-wrap: anywhere; }
 .no2-dash a.internal-link { text-decoration: none; cursor: pointer; }
