@@ -25,6 +25,8 @@
 .no2-dash.is-open .no2-slide { grid-template-rows: 1fr; }
 .no2-body { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 180ms; }
 .no2-dash.is-open .no2-body { visibility: visible; }
+/* Room for the outline round a box being typed in, which would be cut off at the edge. */
+.no2-panel .no2-body { margin-inline: -4px; padding-inline: 4px; }
 
 .no2-tabs { display: flex; gap: 4px; padding: 0 var(--size-4-4) 6px; }
 .no2-dash button.no2-tab { height: auto; padding: 3px 10px; border-radius: 999px; background: none; box-shadow: none; color: var(--text-muted); font-size: var(--font-ui-small); }
