@@ -11,7 +11,7 @@ export default class NewsOrganiser extends Plugin {
   state!: DashState;
   dashboards = new Set<Dashboard>();
   today = isoDay(new Date());
-  /** The dashboard drawn at the top of each open Story note. */
+  /** The dashboard drawn under the title of each open Story note. */
   private panels = new Map<MarkdownView, Dashboard>();
 
   async onload() {
@@ -75,6 +75,8 @@ export default class NewsOrganiser extends Plugin {
     const panels = () => this.syncPanels();
     this.registerEvent(this.app.workspace.on("file-open", panels));
     this.registerEvent(this.app.workspace.on("layout-change", panels));
+    // Switching between editing and reading moves the title a moment after Obsidian says so.
+    this.registerEvent(this.app.workspace.on("layout-change", debounce(panels, 30, true)));
     this.registerInterval(
       window.setInterval(() => {
         const today = isoDay(new Date());
@@ -96,7 +98,7 @@ export default class NewsOrganiser extends Plugin {
     for (const d of this.dashboards) d.refresh();
   }
 
-  /** Puts a dashboard at the top of every open Story note, and takes it off any other. */
+  /** Puts a dashboard under the title of every open Story note, and takes it off any other. */
   private syncPanels() {
     const open = new Set<MarkdownView>();
     this.app.workspace.iterateAllLeaves(({ view }) => {
@@ -105,21 +107,35 @@ export default class NewsOrganiser extends Plugin {
       const card = view.file && this.index.get(view.file.path);
       const wanted = card && isType(card, "Story") ? card.path : null;
       const panel = this.panels.get(view);
-      if (panel && (panel.scope.path !== wanted || !panel.el.isConnected)) {
+      if (panel && panel.scope.path !== wanted) {
         this.dropPanel(panel);
         this.panels.delete(view);
       }
       if (wanted && !this.panels.has(view)) {
         const el = createDiv({ cls: "no2-panel" });
-        view.contentEl.prepend(el);
         this.panels.set(view, this.addChild(new Dashboard(this, el, { kind: "story", path: wanted })));
       }
+      if (wanted) this.place(view);
     });
     for (const [view, panel] of this.panels) {
       if (open.has(view)) continue;
       this.dropPanel(panel);
       this.panels.delete(view);
     }
+  }
+
+  /**
+   * Puts a note's dashboard under its title, in whichever of the editing and reading views is showing.
+   * A reading view may not have drawn its title yet, so this tries again for a couple of seconds.
+   */
+  private place(view: MarkdownView, tries = 20) {
+    const el = this.panels.get(view)?.el;
+    if (!el) return;
+    const mode = view.getMode() === "preview" ? ".markdown-reading-view" : ".markdown-source-view";
+    const title = view.contentEl.querySelector(`${mode} .inline-title`);
+    if (!title) {
+      if (tries) window.setTimeout(() => this.place(view, tries - 1), 100);
+    } else if (title.nextElementSibling !== el) title.after(el);
   }
 
   private dropPanel(panel: Dashboard) {
@@ -129,7 +145,7 @@ export default class NewsOrganiser extends Plugin {
 
   private toggleDashboard() {
     const view = this.app.workspace.getActiveViewOfType(MarkdownView);
-    const here = [...this.dashboards].filter((d) => view?.contentEl.contains(d.el));
+    const here = [...this.dashboards].filter((d) => view?.contentEl.contains(d.el) && d.el.isShown());
     if (!here.length) {
       new Notice("There's no dashboard in this note.");
       return;

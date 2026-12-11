@@ -1,8 +1,5 @@
-/* The Story dashboard sits above the note, which scrolls under it. */
-.view-content:has(> .no2-panel) { display: flex; flex-direction: column; }
-.view-content:has(> .no2-panel) > .markdown-source-view,
-.view-content:has(> .no2-panel) > .markdown-reading-view { flex: 1 1 auto; min-height: 0; }
-.no2-panel { flex: none; border-bottom: 1px solid var(--background-modifier-border); background: var(--background-primary); }
+/* The Story dashboard sits under the note's title, and scrolls with the note. */
+.no2-panel { margin-bottom: var(--size-4-4); border-block: 1px solid var(--background-modifier-border); }
 .no2-dash.is-today { border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m); overflow: hidden; }
 
 .no2-dash button.no2-bar {
@@ -18,13 +15,11 @@
 .no2-summary { display: flex; flex-wrap: wrap; }
 .no2-summary span + span::before { content: "·"; margin: 0 6px; color: var(--text-faint); }
 
+.no2-panel .no2-bar, .no2-panel .no2-tabs, .no2-panel .no2-columns { padding-inline: 0 !important; }
 .no2-slide { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 180ms ease; }
 .no2-dash.is-open .no2-slide { grid-template-rows: 1fr; }
 .no2-body { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 180ms; }
 .no2-dash.is-open .no2-body { visibility: visible; }
-.no2-panel.is-open .no2-body { max-height: 45vh; overflow-y: auto; }
-/* On a phone, the dashboard makes room for the keyboard while the note is being written. */
-.is-phone .view-content:has(.cm-editor.cm-focused) > .no2-panel .no2-slide { grid-template-rows: 0fr; }
 
 .no2-tabs { display: flex; gap: 4px; padding: 0 var(--size-4-4) 6px; }
 .no2-dash button.no2-tab { height: auto; padding: 3px 10px; border-radius: 999px; background: none; box-shadow: none; color: var(--text-muted); font-size: var(--font-ui-small); }
@@ -51,7 +46,3 @@
 /* MeTasks in a narrow space: its title's set width would become its height, and its room for a phone's floating tabs isn't needed. */
 .no2-dash .metasks-view.metasks-embed.metasks-compact .metasks-top > .metasks-header-title { flex: none; }
 body .no2-dash .metasks-view.metasks-view.metasks-view.metasks-embed { padding-bottom: 8px !important; }
-
-/* On a phone, Obsidian's own buttons float over the top of the note: the dashboard goes under them, and the note follows it. */
-.is-phone .view-content > .no2-panel { padding-top: var(--view-top-spacing-markdown, 0px); }
-.is-phone .view-content > .no2-panel ~ * { --view-top-spacing-markdown: 8px; }
