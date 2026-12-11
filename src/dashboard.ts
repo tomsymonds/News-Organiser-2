@@ -1,4 +1,4 @@
-import { Component, Keymap, MarkdownRenderer, setIcon } from "obsidian";
+import { Component, Keymap, MarkdownRenderer, Platform, setIcon } from "obsidian";
 import type NewsOrganiser from "./main";
 import { Card, baseName } from "./card";
 import { files, groupByStory, groupByType, isForToday, openTasks, shortDate, summary } from "./lists";
@@ -113,7 +113,7 @@ export class Dashboard extends Component {
     const story = this.scope.kind === "story";
     const tasks = openTasks(story ? this.storyCards() : [...this.plugin.index.all()]);
     const today = tasks.filter((c) => isForToday(c, this.plugin.today)).length;
-    for (const part of summary(today, story ? tasks.length : null, this.filesToday().length)) this.summaryEl.createSpan({ text: part });
+    for (const part of summary(today, story ? tasks.length : null, this.filesToday().length, Platform.isPhone)) this.summaryEl.createSpan({ text: part });
   }
 
   private drawBody(tab: Tab) {

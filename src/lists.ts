@@ -70,7 +70,8 @@ function taskOrder(a: Card, b: Card): number {
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** The line shown while a dashboard is closed. `open` is left out of the Today dashboard. */
-export function summary(today: number, open: number | null, newFiles: number): string[] {
+export function summary(today: number, open: number | null, newFiles: number, short = false): string[] {
+  if (short) return [plural(today, "task", "tasks"), ...(open === null ? [] : [`${open} open`]), `${newFiles} new`];
   const out = [plural(today, "task today", "tasks today")];
   if (open !== null) out.push(`${open} open`);
   out.push(plural(newFiles, "new file today", "new files today"));

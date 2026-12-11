@@ -101,6 +101,7 @@ describe("lists", () => {
   });
   it("writes the summary line", () => {
     expect(summary(1, 4, 0)).toEqual(["1 task today", "4 open", "0 new files today"]);
+    expect(summary(1, 4, 0, true)).toEqual(["1 task", "4 open", "0 new"]);
     expect(shortDate("2027-02-01", "2026-12-11")).toBe("1 Feb 2027");
   });
 });

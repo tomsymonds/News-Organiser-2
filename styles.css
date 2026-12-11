@@ -12,7 +12,12 @@
 .no2-chevron svg { width: 16px; height: 16px; }
 .no2-dash.is-open .no2-chevron { transform: rotate(90deg); }
 .no2-name { font-weight: var(--font-semibold); color: var(--text-normal); }
-.no2-summary { display: flex; flex-wrap: wrap; }
+.no2-dash .no2-bar { flex-flow: row nowrap; }
+.no2-chevron, .no2-name { flex: none; }
+/* Always one line, cut short if there's no room. */
+.no2-summary { display: block; flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.no2-summary span { display: inline; }
+.is-phone .no2-summary span + span::before { margin: 0 4px; }
 .no2-summary span + span::before { content: "·"; margin: 0 6px; color: var(--text-faint); }
 
 .no2-panel .no2-bar, .no2-panel .no2-tabs, .no2-panel .no2-columns { padding-inline: 0 !important; }
