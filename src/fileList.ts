@@ -2,8 +2,9 @@ import { Component, setIcon } from "obsidian";
 import type NewsOrganiser from "./main";
 import { Card } from "./card";
 import { CategoryPicker } from "./categoryPicker";
-import { FACET_NAMES, Choice, Facet, ListGroup, ListView, Sort, available, categoriesFor, choices, filter, group, isFiltered } from "./fileFilter";
+import { FACET_NAMES, Choice, Facet, ListGroup, ListView, NEW_LIST, Sort, available, categoriesFor, choices, filter, group, isFiltered, viewOf } from "./fileFilter";
 import { shortDate } from "./lists";
+import { ViewButtons } from "./savedViews";
 import { Place, empty, link, row } from "./rows";
 
 /** Rows shown at first, and added by "Show more". */
@@ -20,6 +21,8 @@ interface Options {
   oneType: boolean;
   /** They're from more than one story. */
   byStory: boolean;
+  /** The story whose saved views it offers. */
+  viewsFor?: string;
   path: string;
   load: () => ListView;
   save: (view: ListView) => void;
@@ -32,6 +35,10 @@ export class FileList extends Component {
   private rows: { facet: Facet; el: HTMLElement; signature: string }[] = [];
   private picker!: CategoryPicker;
   private pickerRow!: HTMLElement;
+  private views: ViewButtons | null = null;
+  private saveView: HTMLElement | null = null;
+  private sort!: HTMLSelectElement;
+  private grouped!: HTMLElement;
   private search!: HTMLInputElement;
   private clear!: HTMLElement;
   private count!: HTMLElement;
@@ -52,6 +59,13 @@ export class FileList extends Component {
 
   onload() {
     this.el.addClass("no2-files");
+    if (this.o.viewsFor) {
+      this.views = new ViewButtons(this.plugin, this.el.createDiv({ cls: "no2-facet no2-views" }), {
+        story: this.o.viewsFor,
+        current: () => this.view,
+        apply: (v) => this.apply(v ?? NEW_LIST),
+      });
+    }
     const top = this.el.createDiv({ cls: "no2-files-top" });
     this.search = top.createEl("input", { type: "search", attr: { placeholder: "Search titles", "aria-label": "Search titles", autocomplete: "off", spellcheck: "false" } });
     this.search.value = this.view.search;
@@ -59,11 +73,11 @@ export class FileList extends Component {
       window.clearTimeout(this.timer);
       this.timer = window.setTimeout(() => this.change({ search: this.search.value }), 100);
     });
-    const sort = top.createEl("select", { cls: "dropdown", attr: { "aria-label": "Order" } });
+    const sort = this.sort = top.createEl("select", { cls: "dropdown", attr: { "aria-label": "Order" } });
     for (const [value, text] of SORTS) sort.createEl("option", { value, text });
     sort.value = this.view.sort;
     this.registerDomEvent(sort, "change", () => this.change({ sort: sort.value as Sort }));
-    const grouped = top.createEl("button", { cls: "no2-pill", text: "Grouped", attr: { type: "button", "aria-pressed": String(this.view.grouped) } });
+    const grouped = this.grouped = top.createEl("button", { cls: "no2-pill", text: "Grouped", attr: { type: "button", "aria-pressed": String(this.view.grouped) } });
     this.registerDomEvent(grouped, "click", () => {
       this.change({ grouped: !this.view.grouped });
       grouped.setAttr("aria-pressed", String(this.view.grouped));
@@ -84,8 +98,18 @@ export class FileList extends Component {
     }
     const line = this.el.createDiv({ cls: "no2-files-count" });
     this.count = line.createSpan();
-    this.clear = line.createEl("button", { cls: "no2-clear", text: "Clear filters", attr: { type: "button" } });
+    const right = line.createDiv();
+    const { views } = this;
+    if (views) {
+      this.saveView = right.createEl("button", { cls: "no2-clear", text: "Save view", attr: { type: "button" } });
+      this.registerDomEvent(this.saveView, "click", () => {
+        this.readSearch();
+        views.save();
+      });
+    }
+    this.clear = right.createEl("button", { cls: "no2-clear", text: "Clear filters", attr: { type: "button" } });
     this.registerDomEvent(this.clear, "click", () => {
+      window.clearTimeout(this.timer);
       this.search.value = "";
       this.change({ types: [], categories: [], tags: [], search: "" });
     });
@@ -111,6 +135,25 @@ export class FileList extends Component {
     this.draw();
   }
 
+  /** Takes in anything just typed, without waiting. */
+  private readSearch() {
+    window.clearTimeout(this.timer);
+    if (this.search.value !== this.view.search) this.change({ search: this.search.value });
+  }
+
+  /** Sets everything at once, from a saved view. */
+  private apply(view: Omit<ListView, "shut">) {
+    window.clearTimeout(this.timer);
+    this.picker.close();
+    this.view = { ...this.view, ...viewOf({ ...view, shut: [] }) };
+    this.search.value = this.view.search;
+    this.sort.value = this.view.sort;
+    this.grouped.setAttr("aria-pressed", String(this.view.grouped));
+    this.limit = ROWS;
+    this.o.save(this.view);
+    this.draw();
+  }
+
   refresh() {
     this.cards = this.o.cards();
     this.draw();
@@ -121,10 +164,16 @@ export class FileList extends Component {
     for (const r of this.rows) this.drawFacet(r);
     this.pickerRow.toggle(this.view.categories.length > 0 || this.cards.some((c) => c.categories.length > 0));
     this.picker.draw();
+    this.views?.draw();
     const found = filter(this.cards, this.view);
     const all = this.cards.length;
     this.count.setText(found.length === all ? `${n(all)} ${all === 1 ? "file" : "files"}` : `${n(found.length)} of ${n(all)} files`);
     this.clear.style.visibility = isFiltered(this.view) ? "visible" : "hidden";
+    if (this.saveView) {
+      const { sort, grouped } = this.view;
+      const plain = !isFiltered(this.view) && sort === NEW_LIST.sort && grouped === NEW_LIST.grouped;
+      this.saveView.style.visibility = plain || this.views!.matched ? "hidden" : "visible";
+    }
     // Most changes in the vault don't alter what's listed, so it's left alone.
     const { shut, grouped, sort } = this.view;
     const signature = JSON.stringify([shut, grouped, sort, this.limit, this.plugin.today, found.map((c) => [c.path, c.type, c.categories, c.storyNames, c.created, c.tags])]);

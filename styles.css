@@ -162,3 +162,8 @@ body .no2-dash .metasks-view.metasks-view.metasks-view.metasks-embed { padding-b
 .is-mobile .no2-files .no2-picker input[type="text"] { width: 180px; flex-basis: 180px; height: 34px; font-size: 16px; }
 .is-mobile .no2-files .no2-picker .no2-chip { padding-block: 4px; }
 .is-phone .no2-picker { margin-bottom: 6px; }
+.no2-files .no2-views { margin-bottom: 8px; }
+.no2-files button.no2-view { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.no2-name input { width: 100%; }
+.no2-wrong { min-height: 1.5em; margin-top: 4px; color: var(--text-error); font-size: var(--font-ui-smaller); }
+.is-mobile .no2-name input { font-size: 16px; }

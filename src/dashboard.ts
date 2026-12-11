@@ -157,6 +157,7 @@ export class Dashboard extends Component {
           cards: () => files(this.storyCards(), this.scope.path).filter((c) => tab === "files" || isType(c, "Script")),
           oneType: tab === "scripts",
           byStory: false,
+          viewsFor: tab === "files" ? baseName(this.scope.path) : undefined,
           path: this.scope.path,
           load: () => this.plugin.state.list(this.key, tab),
           save: (v) => this.plugin.state.updateList(this.key, tab, v),

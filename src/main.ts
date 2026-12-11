@@ -1,8 +1,8 @@
 import { MarkdownRenderChild, MarkdownView, Notice, Plugin, TAbstractFile, TFile, debounce } from "obsidian";
-import { baseName, isTask, isoDay, isType, linkKey, makeCard } from "./card";
+import { baseName, isTask, isoDay, isType, linkKey, linkName, makeCard } from "./card";
 import { DashState } from "./dashState";
 import { Dashboard } from "./dashboard";
-import { readOptions } from "./fileFilter";
+import { SavedView, readOptions } from "./fileFilter";
 import { FileList } from "./fileList";
 import { NoteForm } from "./form";
 import { Draft, FORM_TYPES, FormType, emptyDraft } from "./newNote";
@@ -59,6 +59,7 @@ export default class NewsOrganiser extends Plugin {
           cards: () => files(story ? this.index.forStory(story) : [...this.index.all()]).filter((c) => (!type || isType(c, type)) && !(story && isType(c, "Story") && linkKey(c.title) === linkKey(baseName(story)))),
           oneType: !!type,
           byStory: !story,
+          viewsFor: story && !type ? linkName(story) : undefined,
           path,
           load: () => this.state.list(key, name),
           save: (v) => this.state.updateList(key, name, v),
@@ -147,6 +148,35 @@ export default class NewsOrganiser extends Plugin {
     await this.saveData(this.settings);
   }
 
+  /** Another device's changes have arrived. */
+  async onExternalSettingsChange() {
+    this.settings = readSettings(await this.loadData());
+    this.refresh();
+  }
+
+  /** A story's saved views of its files. */
+  views(story: string): SavedView[] {
+    return this.settings.views[linkKey(story)] ?? [];
+  }
+
+  async setViews(story: string, views: SavedView[]) {
+    const all = this.settings.views;
+    if (views.length) all[linkKey(story)] = views;
+    else delete all[linkKey(story)];
+    this.refresh();
+    await this.saveSettings();
+  }
+
+  /** Views follow a renamed story. A deleted one's are kept: a sync can delete a note and bring it back under another name. */
+  private renameViews(old: string, now: string) {
+    const all = this.settings.views;
+    const [from, to] = [linkKey(baseName(old)), linkKey(baseName(now))];
+    if (from === to || !all[from] || all[to]) return;
+    all[to] = all[from];
+    delete all[from];
+    void this.saveSettings();
+  }
+
   private selection(): string {
     return this.app.workspace.getActiveViewOfType(MarkdownView)?.editor.getSelection().trim() ?? "";
   }
@@ -195,6 +225,8 @@ export default class NewsOrganiser extends Plugin {
     );
     this.registerEvent(
       this.app.vault.on("rename", (f, old) => {
+        const was = this.index.get(old);
+        if (was && isType(was, "Story")) this.renameViews(old, f.path);
         this.index.remove(old);
         for (const kind of KINDS) this.state.rename(kind + old, kind + f.path);
         changed(f);

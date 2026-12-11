@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { makeCard } from "../src/card";
 import { DashState } from "../src/dashState";
-import { NEW_LIST, available, categoriesFor, choices, filter, group, readListView, readOptions } from "../src/fileFilter";
+import { NEW_LIST, available, categoriesFor, choices, filter, group, readListView, readOptions, readViews, sameView, viewOf } from "../src/fileFilter";
 
 const card = (title: string, fm: Record<string, unknown> = {}, tags: string[] = []) => makeCard({ path: `x/${title}.md`, ctime: 1, mtime: 1, frontmatter: fm, tags });
 const cards = [
@@ -63,6 +63,20 @@ describe("grouping", () => {
   });
   it("finds a story's notes however the property is written", () => {
     expect(cards.filter((c) => c.stories.includes("leak"))).toHaveLength(3);
+  });
+});
+
+describe("saved views", () => {
+  const view = { ...NEW_LIST, types: ["note", "person"], search: "cafe ", shut: ["/note"] };
+  it("leave out closed headings, and match whatever order things were picked in", () => {
+    expect(viewOf(view)).not.toHaveProperty("shut");
+    expect(sameView(viewOf(view), { ...view, types: ["person", "note"] })).toBe(true);
+    expect(sameView(viewOf(view), { ...view, sort: "oldest" })).toBe(false);
+  });
+  it("are read by story, ignoring bad data", () => {
+    const saved = JSON.parse(JSON.stringify({ leak: [{ name: "A", ...viewOf(view) }, { name: " " }, null], boats: "no", tides: [] }));
+    expect(readViews(saved)).toEqual({ leak: [{ name: "A", ...viewOf(view) }] });
+    expect(readViews(null)).toEqual({});
   });
 });
 

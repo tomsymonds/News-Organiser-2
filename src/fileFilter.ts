@@ -27,6 +27,30 @@ export function readListView(saved: unknown): ListView {
   };
 }
 
+/** What a saved view remembers: everything but which headings are closed. */
+export type SavedView = Omit<ListView, "shut"> & { name: string };
+
+export function viewOf({ types, categories, tags, search, sort, grouped }: ListView): Omit<SavedView, "name"> {
+  return { types, categories, tags, search: search.trim(), sort, grouped };
+}
+
+export function sameView(a: Omit<ListView, "shut">, b: Omit<ListView, "shut">): boolean {
+  const key = (v: Omit<ListView, "shut">) => JSON.stringify([[...v.types].sort(), [...v.categories].sort(), [...v.tags].sort(), v.search.trim().toLowerCase(), v.sort, v.grouped]);
+  return key(a) === key(b);
+}
+
+/** Saved views, by story. */
+export function readViews(saved: unknown): Record<string, SavedView[]> {
+  const out: Record<string, SavedView[]> = {};
+  if (!saved || typeof saved !== "object") return out;
+  for (const [story, list] of Object.entries(saved)) {
+    if (!Array.isArray(list)) continue;
+    const views = list.filter((v) => typeof v?.name === "string" && v.name.trim()).map((v) => ({ name: v.name as string, ...viewOf(readListView(v)) }));
+    if (views.length) out[story] = views;
+  }
+  return out;
+}
+
 const low = (s: string) => s.normalize("NFC").toLowerCase();
 
 const FACETS = {

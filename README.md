@@ -15,3 +15,5 @@ Forms: `src/form.ts` is the one form for every type; `src/newNote.ts` decides wh
 File lists: `src/fileFilter.ts` filters, sorts and groups; `src/fileList.ts` draws a list. They're in the Story dashboard, and in a `news-files` code block, which can have `story:` and `type:` lines.
 
 New tasks use MeTasks' own form (`openNewTask`), with the story filled in. MeTasks has to be in Work mode for tasks to have stories.
+
+Saved views (`src/savedViews.ts`) belong to a story and are kept by its name in `data.json`, which syncs. How each list was left is kept on the device instead.
