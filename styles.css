@@ -83,7 +83,7 @@ body .no2-dash .metasks-view.metasks-view.metasks-view.metasks-embed { padding-b
 .no2-like-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 22px; white-space: nowrap; }
 .no2-like-head .no2-heading { padding: 0; }
 .no2-like-row { display: flex; align-items: center; gap: 8px; height: var(--no2-row); }
-.no2-form button.no2-like-open { flex: 1 1 0; min-width: 0; display: flex; align-items: baseline; justify-content: flex-start; gap: 8px; height: 100%; padding: 3px 6px; background: none; box-shadow: none; }
+.no2-form button.no2-like-open { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: flex-start; gap: 8px; height: 100%; padding: 3px 6px; background: none; box-shadow: none; }
 .no2-form button.no2-like-open:hover { background: var(--background-modifier-hover); }
 .no2-like-open span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .no2-like-open .no2-like-title { flex: 0 1 auto; min-width: 0; }
