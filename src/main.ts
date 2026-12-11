@@ -13,6 +13,12 @@ import { NoteIndex } from "./noteIndex";
 
 const STATE_KEY = "news-organiser-2-dashboards";
 
+/** The parts of MeTasks used here. */
+interface MeTasks {
+  settings?: { mode?: string };
+  openNewTask?: (initial: { area?: string; title?: string }) => void;
+}
+
 /** What goes before a note's path to keep the state of its different parts. */
 const KINDS = ["", "today:", "files:"];
 
@@ -70,6 +76,7 @@ export default class NewsOrganiser extends Plugin {
       callback: () => this.toggleDashboard(),
     });
 
+    this.addCommand({ id: "new-task", name: "New task", callback: () => this.newTask({ text: this.selection() }) });
     for (const type of FORM_TYPES)
       this.addCommand({
         id: `new-${type.toLowerCase()}`,
@@ -95,9 +102,37 @@ export default class NewsOrganiser extends Plugin {
     this.panels.clear();
   }
 
-  get hasMeTasks(): boolean {
+  private get meTasks(): MeTasks | undefined {
     const plugins = (this.app as unknown as { plugins?: { plugins?: Record<string, unknown> } }).plugins;
-    return !!plugins?.plugins?.["metasks"];
+    return plugins?.plugins?.["metasks"] as MeTasks | undefined;
+  }
+
+  get hasMeTasks(): boolean {
+    return !!this.meTasks;
+  }
+
+  /** The stories of the note being worked on: itself, if it's a Story. */
+  private currentStories(): string[] {
+    const file = this.app.workspace.getActiveFile();
+    const card = file && this.index.get(file.path);
+    return !card ? [] : isType(card, "Story") ? [card.title] : card.storyNames;
+  }
+
+  /** Opens MeTasks' own form, for a given story or the one being worked on. */
+  newTask(o: { story?: string; text?: string } = {}) {
+    const meTasks = this.meTasks;
+    if (typeof meTasks?.openNewTask !== "function") {
+      new Notice("Turn on the MeTasks plugin to add tasks.");
+      return;
+    }
+    // A task belongs to one story.
+    const story = o.story ?? this.currentStories()[0];
+    if (story && meTasks.settings?.mode !== "work") {
+      new Notice("MeTasks is in Home mode, where tasks don't have stories. In its settings, change Mode to Work.", 10_000);
+      return;
+    }
+    const title = o.text?.replace(/\s+/g, " ");
+    meTasks.openNewTask({ ...(story ? { area: story } : {}), ...(title ? { title } : {}) });
   }
 
   async saveSettings() {
@@ -114,7 +149,7 @@ export default class NewsOrganiser extends Plugin {
     const card = file && this.index.get(file.path);
     const draft = emptyDraft();
     if (o.story) draft.stories = [o.story];
-    else if (card) draft.stories = isType(card, "Story") ? [card.title] : [...card.storyNames];
+    else draft.stories = [...this.currentStories()];
     if (card && isType(card, "Note") && !isTask(card) && !/ - Log$/i.test(card.title)) draft.source = card.title;
     const left = this.unfinished;
     if (left && !o.text) {

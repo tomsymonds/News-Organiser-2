@@ -71,12 +71,14 @@ export class Dashboard extends Component {
 
   private addMenu(ev: MouseEvent) {
     const menu = new Menu().setUseNativeMenu(false);
+    const at = this.scope.kind === "story" ? { story: baseName(this.scope.path) } : {};
+    if (this.plugin.hasMeTasks) menu.addItem((item) => item.setTitle("Task").setIcon("circle-check").onClick(() => this.plugin.newTask(at)));
     for (const type of FORM_TYPES)
       menu.addItem((item) =>
         item
           .setTitle(type === "Log" ? "Log entry" : type)
           .setIcon(typeIcon(type))
-          .onClick(() => this.plugin.openForm(type, this.scope.kind === "story" ? { story: baseName(this.scope.path) } : {})),
+          .onClick(() => this.plugin.openForm(type, at)),
       );
     menu.showAtMouseEvent(ev);
   }

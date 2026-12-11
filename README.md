@@ -13,3 +13,5 @@ Dashboards for working on news stories in Obsidian. The spec is "News Organiser 
 Forms: `src/form.ts` is the one form for every type; `src/newNote.ts` decides what's saved; `src/eventDate.ts` finds dates in text; `src/similar.ts` finds similar titles. Categories are set in the plugin's settings.
 
 File lists: `src/fileFilter.ts` filters, sorts and groups; `src/fileList.ts` draws a list. They're in the Story dashboard, and in a `news-files` code block, which can have `story:` and `type:` lines.
+
+New tasks use MeTasks' own form (`openNewTask`), with the story filled in. MeTasks has to be in Work mode for tasks to have stories.
