@@ -1,6 +1,7 @@
-import { Component, Keymap, MarkdownRenderer, Platform, setIcon } from "obsidian";
+import { Component, Keymap, MarkdownRenderer, Menu, Platform, setIcon } from "obsidian";
 import type NewsOrganiser from "./main";
 import { Card, baseName } from "./card";
+import { FORM_TYPES } from "./newNote";
 import { files, groupByStory, groupByType, isForToday, openTasks, shortDate, summary } from "./lists";
 
 export type Scope = { kind: "story"; path: string } | { kind: "today"; path: string };
@@ -21,6 +22,7 @@ const ICONS: Record<string, string> = {
   organisation: "building-2",
   event: "calendar",
   script: "scroll-text",
+  log: "logs",
 };
 
 /** A dashboard: a bar that is always there, with a summary, and a body that slides open under it. */
@@ -55,11 +57,15 @@ export class Dashboard extends Component {
     for (const type of ["mousedown", "mouseup", "click", "pointerdown"] as const) {
       this.registerDomEvent(this.el, type, (ev) => ev.stopPropagation());
     }
-    this.bar = this.el.createEl("button", { cls: "no2-bar" });
+    const head = this.el.createDiv({ cls: "no2-head" });
+    this.bar = head.createEl("button", { cls: "no2-bar" });
     setIcon(this.bar.createSpan({ cls: "no2-chevron" }), "chevron-right");
     this.bar.createSpan({ cls: "no2-name", text: this.scope.kind === "today" ? "Today" : "Story" });
     this.summaryEl = this.bar.createSpan({ cls: "no2-summary" });
     this.registerDomEvent(this.bar, "click", () => this.toggle());
+    const add = head.createEl("button", { cls: "no2-add clickable-icon", attr: { "aria-label": "New" } });
+    setIcon(add, "plus");
+    this.registerDomEvent(add, "click", (ev) => this.addMenu(ev));
     const slide = this.el.createDiv({ cls: "no2-slide" });
     this.body = slide.createDiv({ cls: "no2-body" });
     this.refresh();
@@ -69,6 +75,18 @@ export class Dashboard extends Component {
     this.plugin.dashboards.delete(this);
     this.dropMeTasks();
     this.el.empty();
+  }
+
+  private addMenu(ev: MouseEvent) {
+    const menu = new Menu().setUseNativeMenu(false);
+    for (const type of FORM_TYPES)
+      menu.addItem((item) =>
+        item
+          .setTitle(type === "Log" ? "Log entry" : type)
+          .setIcon(ICONS[type.toLowerCase()] ?? "file")
+          .onClick(() => this.plugin.openForm(type, this.scope.kind === "story" ? { story: baseName(this.scope.path) } : {})),
+      );
+    menu.showAtMouseEvent(ev);
   }
 
   get isOpen() {

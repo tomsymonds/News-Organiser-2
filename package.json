@@ -1,11 +1,14 @@
 {
   "name": "news-organiser-2",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "dev": "node esbuild.config.mjs",
     "build": "tsc --noEmit --skipLibCheck && node esbuild.config.mjs production",
     "test": "vitest run"
+  },
+  "dependencies": {
+    "chrono-node": "^2.9.0"
   },
   "devDependencies": {
     "@types/node": "^20.19.43",

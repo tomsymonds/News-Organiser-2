@@ -51,3 +51,56 @@
 /* MeTasks in a narrow space: its title's set width would become its height, and its room for a phone's floating tabs isn't needed. */
 .no2-dash .metasks-view.metasks-embed.metasks-compact .metasks-top > .metasks-header-title { flex: none; }
 body .no2-dash .metasks-view.metasks-view.metasks-view.metasks-embed { padding-bottom: 8px !important; }
+
+/* The + beside the bar */
+.no2-head { display: flex; align-items: center; }
+.no2-dash .no2-head button.no2-bar { flex: 1 1 0; min-width: 0; width: auto; }
+.no2-dash .no2-head .no2-add { flex: none; margin-inline-end: var(--size-4-2); padding: 6px; }
+.is-mobile .no2-dash .no2-head .no2-add { min-width: 44px; min-height: 44px; }
+
+/* Forms */
+.modal.no2-form { --dialog-width: 560px; }
+.no2-types { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 14px; }
+.no2-form button.no2-tab { height: auto; padding: 4px 11px; border-radius: 999px; background: none; box-shadow: none; color: var(--text-muted); font-size: var(--font-ui-small); }
+.no2-form button.no2-tab.is-active { background: color-mix(in srgb, var(--interactive-accent) 15%, transparent); color: var(--text-accent); }
+.no2-field { margin-bottom: 12px; }
+.no2-field > label { display: block; margin-bottom: 4px; font-size: var(--font-ui-smaller); color: var(--text-muted); }
+.no2-form .no2-field > input[type="text"], .no2-form .no2-field > textarea, .no2-form .no2-field > select { width: 100%; }
+.no2-form textarea { resize: vertical; min-height: 0; }
+.no2-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: var(--input-height); padding: 3px 6px; background: var(--background-modifier-form-field); border: var(--input-border-width) solid var(--background-modifier-border); border-radius: var(--input-radius); cursor: text; }
+.no2-links:focus-within { border-color: var(--background-modifier-border-focus); }
+.no2-chips { display: contents; }
+.no2-chip { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; padding: 1px 2px 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--interactive-accent) 15%, transparent); color: var(--text-normal); font-size: var(--font-ui-small); overflow-wrap: anywhere; }
+.no2-form .no2-chip button { height: auto; padding: 3px; background: none; box-shadow: none; color: var(--text-muted); }
+.no2-chip svg { width: 12px; height: 12px; }
+.no2-form .no2-links input[type="text"] { flex: 1 1 80px; min-width: 80px; height: 24px; padding: 0 2px; border: 0; background: none; box-shadow: none; }
+.no2-choices { margin-top: 2px; max-height: 200px; overflow-y: auto; border: 1px solid var(--background-modifier-border); border-radius: var(--radius-s); }
+.no2-choice { padding: 5px 8px; cursor: pointer; font-size: var(--font-ui-small); }
+.no2-choice.is-selected, .no2-choice:hover { background: var(--background-modifier-hover); }
+.no2-choices .no2-empty { padding: 5px 8px; }
+.no2-like:empty { display: none; }
+.no2-like { margin: -4px 0 12px; }
+.no2-like-row { display: flex; align-items: center; gap: 8px; }
+.no2-form button.no2-like-open { flex: 1 1 0; min-width: 0; display: block; height: auto; padding: 4px 8px; background: none; box-shadow: none; text-align: start; white-space: normal; }
+.no2-form button.no2-like-open:hover { background: var(--background-modifier-hover); }
+.no2-like-open span { display: block; overflow-wrap: anywhere; }
+.no2-like-row > button:not(.no2-like-open) { flex: none; font-size: var(--font-ui-smaller); }
+.no2-outlets { display: flex; flex-wrap: wrap; gap: 6px; }
+.no2-form button.no2-outlet { height: auto; padding: 4px 10px; border-radius: 999px; font-size: var(--font-ui-small); }
+.no2-form button.no2-outlet[aria-pressed="true"] { background: var(--interactive-accent); color: var(--text-on-accent); }
+.no2-check { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: var(--font-ui-small); }
+.no2-check input { margin: 0; }
+.no2-date { display: grid; grid-template-columns: 1fr 1fr 1.4fr auto; gap: 6px; }
+.no2-date input { width: 100%; min-width: 0; }
+.no2-field > .no2-sub { margin-top: 4px; }
+.no2-more-fields { margin-bottom: 12px; }
+.no2-more-fields > summary { padding: 4px 0 8px; font-size: var(--font-ui-small); color: var(--text-muted); cursor: pointer; }
+.no2-error { color: var(--text-error); font-size: var(--font-ui-small); }
+.no2-error:empty { display: none; }
+.no2-restored { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; font-size: var(--font-ui-small); color: var(--text-muted); }
+.no2-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+/* iPhones zoom in on a field with small text. */
+.is-mobile .no2-form input[type="text"], .is-mobile .no2-form textarea, .is-mobile .no2-form select { font-size: 16px; }
+.is-mobile .no2-choice { padding: 10px; }
+.is-phone .no2-buttons button { flex: 1; }
+.is-phone .no2-form .no2-date input[type="text"] { padding-inline: 10px; }

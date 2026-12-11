@@ -1,7 +1,10 @@
 import { MarkdownRenderChild, MarkdownView, Notice, Plugin, TAbstractFile, TFile, debounce } from "obsidian";
-import { isoDay, isType, makeCard } from "./card";
+import { isTask, isoDay, isType, makeCard } from "./card";
 import { DashState } from "./dashState";
 import { Dashboard } from "./dashboard";
+import { NoteForm } from "./form";
+import { Draft, FORM_TYPES, FormType, emptyDraft } from "./newNote";
+import { Settings, SettingsTab, readSettings } from "./settings";
 import { NoteIndex } from "./noteIndex";
 
 const STATE_KEY = "news-organiser-2-dashboards";
@@ -11,10 +14,15 @@ export default class NewsOrganiser extends Plugin {
   state!: DashState;
   dashboards = new Set<Dashboard>();
   today = isoDay(new Date());
+  settings!: Settings;
+  /** What was in a form that was closed without saving, until Obsidian is closed. */
+  unfinished: { type: FormType; draft: Draft } | null = null;
   /** The dashboard drawn under the title of each open Story note. */
   private panels = new Map<MarkdownView, Dashboard>();
 
   async onload() {
+    this.settings = readSettings(await this.loadData());
+    this.addSettingTab(new SettingsTab(this.app, this));
     this.state = new DashState(this.app.loadLocalStorage(STATE_KEY), (d) => this.app.saveLocalStorage(STATE_KEY, d));
 
     this.registerMarkdownCodeBlockProcessor("news-today", (_source, el, ctx) => {
@@ -30,6 +38,23 @@ export default class NewsOrganiser extends Plugin {
       callback: () => this.toggleDashboard(),
     });
 
+    for (const type of FORM_TYPES)
+      this.addCommand({
+        id: `new-${type.toLowerCase()}`,
+        name: type === "Log" ? "Add log entry" : `New ${type.toLowerCase()}`,
+        callback: () => this.openForm(type, { text: this.selection() }),
+      });
+    for (const type of ["Note", "Log"] as const)
+      this.addCommand({
+        id: `new-${type.toLowerCase()}-from-clipboard`,
+        name: type === "Log" ? "Add log entry from clipboard" : "New note from clipboard",
+        callback: async () => {
+          const text = await navigator.clipboard.readText().catch(() => null);
+          if (text === null) new Notice("The clipboard couldn't be read.");
+          else this.openForm(type, { text, body: true });
+        },
+      });
+
     this.app.workspace.onLayoutReady(() => this.start());
   }
 
@@ -41,6 +66,36 @@ export default class NewsOrganiser extends Plugin {
   get hasMeTasks(): boolean {
     const plugins = (this.app as unknown as { plugins?: { plugins?: Record<string, unknown> } }).plugins;
     return !!plugins?.plugins?.["metasks"];
+  }
+
+  async saveSettings() {
+    await this.saveData(this.settings);
+  }
+
+  private selection(): string {
+    return this.app.workspace.getActiveViewOfType(MarkdownView)?.editor.getSelection().trim() ?? "";
+  }
+
+  /** Opens a form, for a given story or the one being worked on. Text goes in the title if it's short, else the body. */
+  openForm(type: FormType, o: { story?: string; text?: string; body?: boolean } = {}) {
+    const file = this.app.workspace.getActiveFile();
+    const card = file && this.index.get(file.path);
+    const draft = emptyDraft();
+    if (o.story) draft.stories = [o.story];
+    else if (card) draft.stories = isType(card, "Story") ? [card.title] : [...card.storyNames];
+    if (card && isType(card, "Note") && !isTask(card) && !/ - Log$/i.test(card.title)) draft.source = card.title;
+    const left = this.unfinished;
+    if (left && !o.text) {
+      this.unfinished = null;
+      // Where it goes is decided by the note that's open now, not the one that was.
+      const stories = draft.stories.length ? draft.stories : left.draft.stories;
+      new NoteForm(this, type, { ...left.draft, stories, source: draft.source }, true).open();
+      return;
+    }
+    const text = o.text ?? "";
+    if (type === "Log" || o.body || (type !== "Event" && (text.includes("\n") || text.length > 150))) draft.text = text;
+    else draft.title = text.replace(/\s+/g, " ");
+    new NoteForm(this, type, draft).open();
   }
 
   private start() {

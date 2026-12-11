@@ -9,3 +9,5 @@ Dashboards for working on news stories in Obsidian. The spec is "News Organiser 
 `npm run build` type-checks and builds; `npm test` runs the tests.
 
 `src/card.ts` and `src/noteIndex.ts` are the index of notes; `src/dashboard.ts` draws both dashboards.
+
+Forms: `src/form.ts` is the one form for every type; `src/newNote.ts` decides what's saved; `src/eventDate.ts` finds dates in text; `src/similar.ts` finds similar titles. Categories and outlets are set in the plugin's settings.
