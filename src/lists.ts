@@ -52,6 +52,26 @@ export function openTasks(cards: Card[]): Card[] {
   return cards.filter((c) => c.task?.status === "todo" || c.task?.status === "wait").sort(taskOrder);
 }
 
+/** Tasks under their sections, as MeTasks has them: those in none first, then each section in order. */
+export function groupBySection(tasks: Card[], sections: string[], showEmpty: boolean): { section: string | null; cards: Card[] }[] {
+  const none: Card[] = [];
+  const groups = new Map<string, { section: string | null; cards: Card[] }>();
+  for (const section of sections) groups.set(section.trim().toLowerCase(), { section, cards: [] });
+  for (const c of tasks) {
+    const section = c.task?.section;
+    if (!section) {
+      none.push(c);
+      continue;
+    }
+    const key = section.toLowerCase();
+    const g = groups.get(key) ?? { section, cards: [] };
+    groups.set(key, g);
+    g.cards.push(c);
+  }
+  const out = [...groups.values()].filter((g) => showEmpty || g.cards.length);
+  return none.length ? [{ section: null, cards: none }, ...out] : out;
+}
+
 /** The same rule as MeTasks' Today list: the do date or deadline has come; for a waiting task, its review date. */
 export function isForToday(card: Card, today: string): boolean {
   const t = card.task;

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { linkKey, linkNames, makeCard } from "../src/card";
 import { NoteIndex } from "../src/noteIndex";
 import { DashState } from "../src/dashState";
-import { files, groupByStory, isForToday, openTasks, shortDate, summary } from "../src/lists";
+import { files, groupBySection, groupByStory, isForToday, openTasks, shortDate, summary } from "../src/lists";
 
 const at = new Date(2026, 11, 11, 9).getTime();
 const card = (path: string, frontmatter: Record<string, unknown> | null = {}, ctime = at) => makeCard({ path, frontmatter, ctime, mtime: ctime });
@@ -96,6 +96,12 @@ describe("lists", () => {
     expect(t({ status: "wait", deadline: "2026-12-01" })).toBe(false);
     expect(t({ status: "wait", do: "2026-12-01" })).toBe(true);
     expect(t({ status: "done", do: "2026-12-01" })).toBe(false);
+  });
+  it("puts tasks under their sections, in the order MeTasks has them", () => {
+    const tasks = ["A", "B", "C", "D"].map((n, i) => card(`${n}.md`, { status: "todo", section: ["gather", "", " Scope ", "Odd"][i] }));
+    const names = (all: boolean) => groupBySection(tasks, ["Scope", "Gather", "Write"], all).map((g) => [g.section, g.cards.map((c) => c.title).join()]);
+    expect(names(true)).toEqual([[null, "B"], ["Scope", "C"], ["Gather", "A"], ["Write", ""], ["Odd", "D"]]);
+    expect(names(false).map((g) => g[0])).toEqual([null, "Scope", "Gather", "Odd"]);
   });
   it("orders open tasks: soonest first, waiting last", () => {
     const list = openTasks([

@@ -16,6 +16,7 @@ const STATE_KEY = "news-organiser-2-dashboards";
 /** The parts of MeTasks used here. */
 interface MeTasks {
   settings?: { mode?: string };
+  sectionsFor?: (story: string) => string[];
   openNewTask?: (initial: { area?: string; title?: string }) => void;
 }
 
@@ -109,6 +110,13 @@ export default class NewsOrganiser extends Plugin {
 
   get hasMeTasks(): boolean {
     return !!this.meTasks;
+  }
+
+  /** The sections a story's tasks are divided into, in the order MeTasks has them. */
+  sections(story: string): string[] {
+    const meTasks = this.meTasks;
+    if (meTasks?.settings?.mode !== "work" || typeof meTasks.sectionsFor !== "function") return [];
+    return meTasks.sectionsFor(story);
   }
 
   /** The stories of the note being worked on: itself, if it's a Story. */

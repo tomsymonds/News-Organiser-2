@@ -4,7 +4,7 @@ import { Card, baseName, isType } from "./card";
 import { FileList } from "./fileList";
 import { Place, empty, keepClicks, link, row, typeIcon } from "./rows";
 import { FORM_TYPES } from "./newNote";
-import { files, groupByStory, groupByType, isForToday, openTasks, shortDate, summary } from "./lists";
+import { files, groupBySection, groupByStory, groupByType, isForToday, openTasks, shortDate, summary } from "./lists";
 
 export type Scope = { kind: "story"; path: string } | { kind: "today"; path: string };
 
@@ -204,16 +204,26 @@ export class Dashboard extends Component {
     const all = openTasks(this.storyCards());
     const list = tab === "tasks" ? all : all.filter((c) => isForToday(c, today));
     if (!list.length) empty(el, tab === "tasks" ? "No open tasks" : "No tasks today");
-    for (const c of list) {
-      const t = c.task!;
-      const text = row(this.at, el, c, t.status === "wait" ? "pause" : "circle");
-      if (t.next) text.createDiv({ cls: "no2-sub", text: t.next });
-      const notes = text.createDiv({ cls: "no2-sub" });
-      if (t.status === "wait") notes.createSpan({ text: "Waiting" });
-      if (t.do) notes.createSpan({ text: `${t.status === "wait" ? "Review" : "Do"} ${shortDate(t.do, today)}` });
-      if (t.deadline) notes.createSpan({ text: `Deadline ${shortDate(t.deadline, today)}`, cls: t.deadline <= today ? "is-late" : "" });
-      if (!notes.hasChildNodes()) notes.remove();
+    const sections = this.plugin.sections(baseName(this.scope.path));
+    for (const g of groupBySection(list, sections, tab === "tasks")) {
+      if (g.section !== null) {
+        const head = el.createDiv({ cls: "no2-task-section", text: g.section });
+        head.createSpan({ cls: "no2-tally", text: String(g.cards.length) });
+      }
+      for (const c of g.cards) this.drawTask(el, c);
     }
+  }
+
+  private drawTask(el: HTMLElement, c: Card) {
+    const today = this.plugin.today;
+    const t = c.task!;
+    const text = row(this.at, el, c, t.status === "wait" ? "pause" : "circle");
+    if (t.next) text.createDiv({ cls: "no2-sub", text: t.next });
+    const notes = text.createDiv({ cls: "no2-sub" });
+    if (t.status === "wait") notes.createSpan({ text: "Waiting" });
+    if (t.do) notes.createSpan({ text: `${t.status === "wait" ? "Review" : "Do"} ${shortDate(t.do, today)}` });
+    if (t.deadline) notes.createSpan({ text: `Deadline ${shortDate(t.deadline, today)}`, cls: t.deadline <= today ? "is-late" : "" });
+    if (!notes.hasChildNodes()) notes.remove();
   }
 
   private drawFiles() {

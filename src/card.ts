@@ -27,6 +27,8 @@ export interface TaskInfo {
   deadline: string | null;
   next: string | null;
   priority: boolean;
+  /** Which of its story's MeTasks sections it's in. */
+  section: string | null;
 }
 
 export interface NoteSource {
@@ -107,6 +109,7 @@ function readTask(fm: Map<string, unknown>): TaskInfo | null {
     deadline: day(fm.get("deadline") ?? fm.get("due")),
     next: strings(fm.get("next"))[0] ?? null,
     priority: fm.get("priority") === true,
+    section: strings(fm.get("section"))[0] ?? null,
   };
 }
 
