@@ -1,5 +1,5 @@
 import { App, PluginSettingTab, Setting } from "obsidian";
-import { SavedView, readViews } from "./fileFilter";
+import { SavedView, readViewList, readViews } from "./fileFilter";
 import type NewsOrganiser from "./main";
 
 export interface Settings {
@@ -7,6 +7,8 @@ export interface Settings {
   categories: { Note: string[]; Person: string[]; Organisation: string[] };
   /** Each story's saved views of its files, by its linkKey. */
   views: Record<string, SavedView[]>;
+  /** Saved views seen in every story. */
+  sharedViews: SavedView[];
 }
 
 const DEFAULTS: Pick<Settings, "categories"> = {
@@ -18,7 +20,7 @@ const DEFAULTS: Pick<Settings, "categories"> = {
 };
 
 export function readSettings(saved: unknown): Settings {
-  const s = (saved ?? {}) as { categories?: Record<string, unknown>; views?: unknown };
+  const s = (saved ?? {}) as { categories?: Record<string, unknown>; views?: unknown; sharedViews?: unknown };
   const list = (v: unknown, or: string[]) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && !!x.trim()) : [...or]);
   return {
     categories: {
@@ -27,6 +29,7 @@ export function readSettings(saved: unknown): Settings {
       Organisation: list(s.categories?.Organisation, DEFAULTS.categories.Organisation),
     },
     views: readViews(s.views),
+    sharedViews: readViewList(s.sharedViews),
   };
 }
 

@@ -39,13 +39,17 @@ export function sameView(a: Omit<ListView, "shut">, b: Omit<ListView, "shut">): 
   return key(a) === key(b);
 }
 
+export function readViewList(saved: unknown): SavedView[] {
+  if (!Array.isArray(saved)) return [];
+  return saved.filter((v) => typeof v?.name === "string" && v.name.trim()).map((v) => ({ name: v.name as string, ...viewOf(readListView(v)) }));
+}
+
 /** Saved views, by story. */
 export function readViews(saved: unknown): Record<string, SavedView[]> {
   const out: Record<string, SavedView[]> = {};
   if (!saved || typeof saved !== "object") return out;
   for (const [story, list] of Object.entries(saved)) {
-    if (!Array.isArray(list)) continue;
-    const views = list.filter((v) => typeof v?.name === "string" && v.name.trim()).map((v) => ({ name: v.name as string, ...viewOf(readListView(v)) }));
+    const views = readViewList(list);
     if (views.length) out[story] = views;
   }
   return out;

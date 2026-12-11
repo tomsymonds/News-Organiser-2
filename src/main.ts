@@ -154,14 +154,15 @@ export default class NewsOrganiser extends Plugin {
     this.refresh();
   }
 
-  /** A story's saved views of its files. */
-  views(story: string): SavedView[] {
-    return this.settings.views[linkKey(story)] ?? [];
+  /** A story's own saved views of its files, or with no story, those seen in all of them. */
+  views(story: string | null): SavedView[] {
+    return story === null ? this.settings.sharedViews : this.settings.views[linkKey(story)] ?? [];
   }
 
-  async setViews(story: string, views: SavedView[]) {
+  async setViews(story: string | null, views: SavedView[]) {
     const all = this.settings.views;
-    if (views.length) all[linkKey(story)] = views;
+    if (story === null) this.settings.sharedViews = views;
+    else if (views.length) all[linkKey(story)] = views;
     else delete all[linkKey(story)];
     this.refresh();
     await this.saveSettings();

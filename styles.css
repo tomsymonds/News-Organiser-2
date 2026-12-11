@@ -167,3 +167,6 @@ body .no2-dash .metasks-view.metasks-view.metasks-view.metasks-embed { padding-b
 .no2-name input { width: 100%; }
 .no2-wrong { min-height: 1.5em; margin-top: 4px; color: var(--text-error); font-size: var(--font-ui-smaller); }
 .is-mobile .no2-name input { font-size: 16px; }
+.no2-name .setting-item { padding: 8px 0; border: 0; }
+.no2-shared { display: inline-flex; margin-inline-end: 4px; vertical-align: -1px; }
+.no2-shared svg { width: 11px; height: 11px; }
