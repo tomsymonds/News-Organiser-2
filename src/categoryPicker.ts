@@ -20,7 +20,9 @@ export class CategoryPicker {
     el.addClass("no2-picker");
     this.chips = el.createSpan({ cls: "no2-chips" });
     this.add = el.createEl("button", { cls: "no2-add-category", attr: { type: "button", "aria-label": "Add a category" } });
-    setIcon(this.add, "plus");
+    setIcon(this.add.createSpan({ cls: "no2-add-icon" }), "plus");
+    // Shown on an iPhone, where the row has no label, until a category is picked.
+    this.add.createSpan({ cls: "no2-add-text", text: "Category" });
     this.add.addEventListener("click", () => this.open());
   }
 
@@ -41,6 +43,7 @@ export class CategoryPicker {
     for (const c of offered) this.labels.set(c.key, c.label);
     const left = offered.some((c) => !on.includes(c.key));
     this.add.toggle(left);
+    this.add.toggleClass("is-first", !on.length);
     this.chips.empty();
     for (const key of on) {
       const name = this.labels.get(key) ?? key;

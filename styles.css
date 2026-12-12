@@ -258,3 +258,8 @@ body:not(.is-phone) .no2-files .no2-views .no2-facet-name { width: auto; }
 .no2-files .no2-facet.is-categories, .no2-files .no2-facet.is-categories .no2-picker { align-items: center; }
 body:not(.is-phone) .no2-facet-line { align-items: center; }
 body:not(.is-phone) .no2-facet-line > .no2-facet.is-types { align-items: center; }
+/* iPhone: "+ Category" until one is picked, then just "+". */
+.no2-files button.no2-add-category .no2-add-icon { display: inline-flex; }
+.no2-files button.no2-add-category .no2-add-text { display: none; }
+.is-phone .no2-files button.no2-add-category.is-first { width: auto; gap: 4px; padding: 0 14px 0 10px; font-size: var(--font-ui-small); }
+.is-phone .no2-files button.no2-add-category.is-first .no2-add-text { display: inline; }
