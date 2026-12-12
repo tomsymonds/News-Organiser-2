@@ -245,3 +245,12 @@ body:not(.is-phone) .no2-files .no2-views .no2-facet-name { width: auto; }
 .is-mobile .no2-files .no2-files-top button.no2-pill { height: 34px; font-size: 16px; }
 .no2-files:not(.no2-timeline) .no2-files-top input[type="search"] { height: 28px; }
 .is-mobile .no2-files .no2-files-top input[type="search"] { height: 34px; }
+/* Category: chosen ones as chips, then a round + to pick another. */
+.no2-files .no2-picker { flex-wrap: wrap; }
+.no2-files .no2-chips { display: contents; }
+.no2-files button.no2-add-category { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 1px solid var(--background-modifier-border); border-radius: 999px; background: none; box-shadow: none; color: var(--text-muted); cursor: pointer; }
+.no2-files button.no2-add-category:hover { color: var(--text-normal); background: var(--background-modifier-hover); }
+.no2-files button.no2-add-category svg { width: 14px; height: 14px; }
+.is-mobile .no2-files button.no2-add-category { width: 34px; height: 34px; }
+.no2-none { font-size: var(--no2-meta); color: var(--text-faint); }
+.no2-suggestion { display: flex; justify-content: space-between; gap: 12px; }

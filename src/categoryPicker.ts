@@ -1,5 +1,5 @@
-import { AbstractInputSuggest, App, setIcon } from "obsidian";
-import { Choice, plain } from "./fileFilter";
+import { App, FuzzyMatch, FuzzySuggestModal, setIcon } from "obsidian";
+import { Choice } from "./fileFilter";
 
 interface Options {
   /** The categories that can be picked, whether or not they have been. */
@@ -8,31 +8,20 @@ interface Options {
   change: (picked: string[]) => void;
 }
 
-/** A box to pick categories with: they're chosen from a list that opens over the page, and shown as chips. */
+/** The chosen categories as chips, then a + button that opens a list of the others to pick from. New ones can't be made here. */
 export class CategoryPicker {
   private chips: HTMLElement;
-  private input: HTMLInputElement;
-  private suggest: Suggest;
+  private add: HTMLButtonElement;
+  private modal: PickModal | null = null;
   /** The spelling of each category seen, so a chip keeps its name whatever's offered now. */
   private labels = new Map<string, string>();
 
-  constructor(app: App, el: HTMLElement, private o: Options) {
+  constructor(private app: App, el: HTMLElement, private o: Options) {
     el.addClass("no2-picker");
     this.chips = el.createSpan({ cls: "no2-chips" });
-    this.input = el.createEl("input", { type: "text", attr: { "aria-label": "Add a category", autocomplete: "off", spellcheck: "false" } });
-    this.suggest = new Suggest(app, this.input, () => this.left(), (c) => {
-      this.o.change([...this.o.picked(), c.key]);
-      this.input.value = "";
-      // Stays open, to pick another.
-      if (this.left().length) this.input.dispatchEvent(new Event("input"));
-      else this.suggest.close();
-    });
-    // Pressing the box again reopens the list, which otherwise needs it to lose its place first.
-    this.input.addEventListener("click", () => this.input.dispatchEvent(new Event("input")));
-    this.input.addEventListener("keydown", (ev) => {
-      const on = this.o.picked();
-      if (ev.key === "Backspace" && !this.input.value && on.length) this.o.change(on.slice(0, -1));
-    });
+    this.add = el.createEl("button", { cls: "no2-add-category", attr: { type: "button", "aria-label": "Add a category" } });
+    setIcon(this.add, "plus");
+    this.add.addEventListener("click", () => this.open());
   }
 
   private left(): Choice[] {
@@ -40,13 +29,18 @@ export class CategoryPicker {
     return this.o.offered().filter((c) => !on.has(c.key));
   }
 
+  private open() {
+    if (!this.left().length) return;
+    this.modal = new PickModal(this.app, () => this.left(), (c) => this.o.change([...this.o.picked(), c.key]));
+    this.modal.open();
+  }
+
   draw() {
     const offered = this.o.offered();
     const on = this.o.picked();
     for (const c of offered) this.labels.set(c.key, c.label);
     const left = offered.some((c) => !on.includes(c.key));
-    this.input.placeholder = left ? "Add a category" : offered.length ? "All added" : "No categories";
-    this.input.disabled = !left;
+    this.add.toggle(left);
     this.chips.empty();
     for (const key of on) {
       const name = this.labels.get(key) ?? key;
@@ -55,31 +49,38 @@ export class CategoryPicker {
       setIcon(x, "x");
       x.addEventListener("click", () => this.o.change(this.o.picked().filter((k) => k !== key)));
     }
+    if (!on.length && !left) this.chips.createSpan({ cls: "no2-none", text: "None" });
   }
 
   close() {
-    this.suggest.close();
+    this.modal?.close();
+    this.modal = null;
   }
 }
 
-class Suggest extends AbstractInputSuggest<Choice> {
-  constructor(app: App, input: HTMLInputElement, private left: () => Choice[], private pick: (c: Choice) => void) {
-    super(app, input);
+class PickModal extends FuzzySuggestModal<Choice> {
+  constructor(app: App, private left: () => Choice[], private pick: (c: Choice) => void) {
+    super(app);
+    this.setPlaceholder("Pick a category");
     this.limit = 200;
+    this.emptyStateText = "No other categories";
   }
 
-  protected getSuggestions(typed: string): Choice[] {
-    const t = plain(typed.trim());
-    return this.left().filter((c) => plain(c.label).includes(t));
+  getItems(): Choice[] {
+    return this.left();
   }
 
-  renderSuggestion(c: Choice, el: HTMLElement) {
+  getItemText(c: Choice): string {
+    return c.label;
+  }
+
+  renderSuggestion(m: FuzzyMatch<Choice>, el: HTMLElement) {
     el.addClass("no2-suggestion");
-    el.createSpan({ text: c.label });
-    el.createSpan({ cls: "no2-tally", text: String(c.count) });
+    el.createSpan({ text: m.item.label });
+    el.createSpan({ cls: "no2-tally", text: String(m.item.count) });
   }
 
-  selectSuggestion(c: Choice) {
+  onChooseItem(c: Choice) {
     this.pick(c);
   }
 }
