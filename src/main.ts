@@ -10,6 +10,7 @@ import { Settings, SettingsTab, readSettings } from "./settings";
 import { files } from "./lists";
 import { keepClicks } from "./rows";
 import { NoteIndex } from "./noteIndex";
+import { Highlight, copyText, findHighlights, newId, withIds } from "./highlights";
 
 const STATE_KEY = "news-organiser-2-dashboards";
 
@@ -80,6 +81,13 @@ export default class NewsOrganiser extends Plugin {
       callback: () => this.toggleDashboard(),
     });
 
+    for (const embeds of [false, true])
+      this.addCommand({
+        id: embeds ? "copy-highlights-as-embeds" : "copy-highlights",
+        name: embeds ? "Copy highlights as embeds" : "Copy highlights",
+        callback: () => void this.copyHighlights(embeds),
+      });
+
     this.addCommand({ id: "new-task", name: "New task", callback: () => this.newTask({ text: this.selection() }) });
     for (const type of FORM_TYPES)
       this.addCommand({
@@ -126,6 +134,36 @@ export default class NewsOrganiser extends Plugin {
   get storyLists(): boolean {
     const m = this.meTasks;
     return m?.settings?.mode === "work" && Array.isArray(m.embedOptions) && m.embedOptions.includes("story") && m.embedOptions.includes("tabs-list");
+  }
+
+  /**
+   * Copies the highlighted paragraphs of the open note, or of every note in the open Story, with a source line after
+   * each note's group. As embeds, each highlight gets a block ID in its note (if it has none) and loses its marks.
+   */
+  async copyHighlights(embeds: boolean) {
+    const file = this.app.workspace.getActiveFile();
+    if (!file) return new Notice("Open a note first.");
+    const card = this.index.get(file.path);
+    const story = card && isType(card, "Story");
+    const notes = story ? files(this.index.forStory(file.basename), file.path).sort((a, b) => a.created.localeCompare(b.created) || a.ctime - b.ctime) : card ? [card] : [];
+    const groups: { source: { name: string; categories: string[] }; highlights: Highlight[] }[] = [];
+    for (const c of notes) {
+      const f = this.app.vault.getFileByPath(c.path);
+      if (!f || f.extension !== "md") continue;
+      let highlights = findHighlights(await this.app.vault.cachedRead(f));
+      if (!highlights.length) continue;
+      if (embeds)
+        await this.app.vault.process(f, (text) => {
+          const done = withIds(text, newId, true);
+          highlights = done.highlights;
+          return done.text;
+        });
+      groups.push({ source: { name: this.app.metadataCache.fileToLinktext(f, file.path, true), categories: c.categories }, highlights });
+    }
+    const n = groups.reduce((sum, g) => sum + g.highlights.length, 0);
+    if (!n) return new Notice(story ? "No highlights in this story's notes." : "No highlights in this note.");
+    await navigator.clipboard.writeText(copyText(groups, embeds));
+    new Notice(`Copied ${n} highlight${n === 1 ? "" : "s"} from ${groups.length} note${groups.length === 1 ? "" : "s"}${embeds ? " as embeds" : ""}.`);
   }
 
   /** The stories of the note being worked on: itself, if it's a Story. */
