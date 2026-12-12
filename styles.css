@@ -268,3 +268,5 @@ body:not(.is-phone) .no2-facet-line > .no2-facet.is-types { align-items: center;
 .no2-text.no2-recent { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 /* In Live Preview Obsidian puts its own button (open or edit the block) at the top right of an embedded dashboard; the + sits clear of it. */
 .markdown-source-view.is-live-preview .cm-preview-code-block .no2-dash .no2-head .no2-add { margin-inline-end: 40px; }
+/* A firmer line between a Story dashboard and the note under it (Tom, 12 Dec 2026). */
+.no2-panel { border-bottom: 2px solid var(--background-modifier-border-hover); padding-bottom: 2px; margin-bottom: var(--size-4-6); }
