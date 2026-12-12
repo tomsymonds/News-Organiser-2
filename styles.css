@@ -194,14 +194,24 @@ body .no2-dash .metasks-view.metasks-view.metasks-view.metasks-embed { padding-b
 .no2-heading, .no2-type, .no2-task-section, .no2-group-head, .no2-group-head.is-level-0, .no2-facet-name, .no2-files-count { font-size: var(--no2-group); }
 .no2-sub, .no2-about, .no2-when, .no2-time, .no2-tally { font-size: var(--no2-meta); }
 
-/* Story Tasks tab: no list title, just the four MeTasks tabs in a row (the highlighted one is the list shown),
-   then the add button and tools. MeTasks hides its top tabs at phone width, so they are shown again here. */
+/* Story Tasks tab: no list title. The three MeTasks lists as underlined tabs like News Organiser's own, in greys so they
+   read as a second level; then the add button and tools. MeTasks hides its top tabs at phone width, so they are shown here. */
 .no2-metasks-full .metasks-view .metasks-top > .metasks-header-title { display: none; }
-.no2-metasks-full .metasks-view .metasks-top .metasks-top-main { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 8px; align-items: center; }
-.no2-metasks-full .metasks-view .metasks-top .metasks-tabs { display: contents !important; }
+.no2-metasks-full .metasks-view .metasks-top { padding-bottom: 6px; }
+.no2-metasks-full .metasks-view .metasks-top .metasks-top-main { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0; }
+.no2-metasks-full .metasks-view .metasks-top .metasks-tabs { display: flex !important; flex: 1 0 100%; gap: 4px; padding: 0; margin-bottom: 4px; border-bottom: 1px solid var(--background-modifier-border); }
 .no2-metasks-full .metasks-view .metasks-top .metasks-tab-done { display: none; }
-.no2-metasks-full .metasks-view .metasks-top button.metasks-tab { justify-content: center; min-width: 0; margin: 0; padding: 0 6px; height: calc(var(--input-height) - 2px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9em; }
-.no2-metasks-full .metasks-view .metasks-top button.metasks-top-add { grid-column: 1; justify-self: start; margin: 0; }
-.no2-metasks-full .metasks-view .metasks-top .metasks-header-tools { grid-column: 2 / -1; justify-self: end; align-self: center; }
+.no2-metasks-full .metasks-view .metasks-top button.metasks-tab,
+.no2-metasks-full .metasks-view .metasks-top button.metasks-tab:hover,
+.no2-metasks-full .metasks-view .metasks-top button.metasks-tab.is-active,
+.no2-metasks-full .metasks-view .metasks-top button.metasks-tab.is-active:hover {
+  flex: none; height: auto; min-width: 0; margin: 0 0 -1px; padding: 6px 10px; border: 0; border-bottom: 2px solid transparent; border-radius: 0;
+  background: none; box-shadow: none; color: var(--text-faint); font-size: var(--font-ui-small); font-weight: var(--font-semibold); white-space: nowrap; }
+.no2-metasks-full .metasks-view .metasks-top button.metasks-tab:hover { color: var(--text-muted); }
+.no2-metasks-full .metasks-view .metasks-top button.metasks-tab.is-active,
+.no2-metasks-full .metasks-view .metasks-top button.metasks-tab.is-active:hover { color: var(--text-normal); border-bottom-color: var(--text-muted); }
+.no2-metasks-full .metasks-view .metasks-top .metasks-count { display: none; }
+.no2-metasks-full .metasks-view .metasks-top button.metasks-top-add { margin: 0; }
+.no2-metasks-full .metasks-view .metasks-top .metasks-header-tools { margin-left: auto; align-self: center; }
 .no2-metasks-full .metasks-view.metasks-narrow { padding-bottom: var(--size-4-3) !important; }
 .no2-metasks-full .metasks-bottom-tabs { display: none !important; }
