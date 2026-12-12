@@ -223,24 +223,25 @@ body .no2-dash .metasks-view.metasks-view.metasks-view.metasks-embed { padding-b
 .no2-dash .metasks-view.metasks-embed :is(.metasks-ghost-text, .metasks-empty) { font-size: var(--no2-title); }
 .no2-dash .metasks-view.metasks-embed .metasks-area, .no2-dash .metasks-view.metasks-embed .metasks-meta { font-size: var(--no2-meta); }
 
-/* Files on a Mac (Tom, 12 Dec 2026): saved views on one line; Type and Category together on the next; then the search,
+/* Files on a Mac and iPad (Tom, 12 Dec 2026; on iPhone only the search moves down): saved views on one line; Type and Category together on the next; then the search,
    order and Grouped; then the count. Saved views are filled buttons, Type and Category outlined, with a rule between them. */
 .no2-facet-line { display: contents; }
-body:not(.is-mobile) .no2-files:not(.no2-timeline) { display: flex; flex-direction: column; }
-body:not(.is-mobile) .no2-files:not(.no2-timeline) > .no2-files-top { order: 1; margin-top: 4px; }
-body:not(.is-mobile) .no2-files:not(.no2-timeline) > .no2-files-count { order: 2; }
-body:not(.is-mobile) .no2-files:not(.no2-timeline) > .no2-results { order: 3; }
-body:not(.is-mobile) .no2-facet-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 0; margin-bottom: 6px; }
-body:not(.is-mobile) .no2-facet-line > .no2-facet { margin-bottom: 0; }
-body:not(.is-mobile) .no2-facet-line > .no2-facet .no2-facet-name { width: auto; }
-body:not(.is-mobile) .no2-facet-line > .no2-facet.is-types:not([style*="none"]) + .no2-facet { margin-left: 12px; padding-left: 12px; border-left: 1px solid var(--background-modifier-border); }
-body:not(.is-mobile) .no2-facet-line > .no2-facet.is-categories { flex: 1 1 220px; min-width: 0; }
-body:not(.is-mobile) .no2-files .no2-views .no2-facet-name { width: auto; }
+.no2-files:not(.no2-timeline) { display: flex; flex-direction: column; }
+.no2-files:not(.no2-timeline) > .no2-files-top { order: 1; margin-top: 4px; }
+.no2-files:not(.no2-timeline) > .no2-files-count { order: 2; }
+.no2-files:not(.no2-timeline) > .no2-results { order: 3; }
+body:not(.is-phone) .no2-facet-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 0; margin-bottom: 6px; }
+body:not(.is-phone) .no2-facet-line > .no2-facet { margin-bottom: 0; }
+body:not(.is-phone) .no2-facet-line > .no2-facet .no2-facet-name { width: auto; }
+body:not(.is-phone) .no2-facet-line > .no2-facet.is-types:not([style*="none"]) + .no2-facet { margin-left: 12px; padding-left: 12px; border-left: 1px solid var(--background-modifier-border); }
+body:not(.is-phone) .no2-facet-line > .no2-facet.is-categories { flex: 1 1 220px; min-width: 0; }
+body:not(.is-phone) .no2-files .no2-views .no2-facet-name { width: auto; }
 .no2-files button.no2-pill.no2-view { border-color: transparent; background: var(--background-modifier-hover); color: var(--text-normal); }
 .no2-files button.no2-pill.no2-view:hover { background: var(--background-modifier-active-hover, var(--background-modifier-hover)); }
 /* Order and Grouped: the same rounded shape and height. */
 .no2-files .no2-files-top select.dropdown { height: 28px; padding: 0 26px 0 12px; border: 1px solid var(--background-modifier-border); border-radius: 999px; background-color: transparent; box-shadow: none; color: var(--text-muted); font-size: var(--font-ui-smaller); }
 .no2-files .no2-files-top button.no2-pill { height: 28px; padding: 0 12px; }
 .is-mobile .no2-files .no2-files-top select.dropdown { height: 34px; font-size: 16px; }
-.is-mobile .no2-files .no2-files-top button.no2-pill { height: 34px; }
-body:not(.is-mobile) .no2-files:not(.no2-timeline) .no2-files-top input[type="search"] { height: 28px; }
+.is-mobile .no2-files .no2-files-top button.no2-pill { height: 34px; font-size: 16px; }
+.no2-files:not(.no2-timeline) .no2-files-top input[type="search"] { height: 28px; }
+.is-mobile .no2-files .no2-files-top input[type="search"] { height: 34px; }
