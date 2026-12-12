@@ -278,3 +278,5 @@ body:not(.is-phone) .no2-facet-line > .no2-facet.is-types { align-items: center;
 .no2-source .no2-pills { display: flex; gap: 4px; }
 .no2-source button.no2-pill { height: auto; padding: 3px 10px; border: 1px solid var(--background-modifier-border); border-radius: 999px; background: none; box-shadow: none; color: var(--text-muted); }
 .no2-source button.no2-pill[aria-pressed="true"] { border-color: transparent; background: color-mix(in srgb, var(--interactive-accent) 18%, transparent); color: var(--text-accent); }
+/* Task cards in dashboards show only the steps, not the note text (Tom, 12 Dec 2026). */
+.no2-dash .metasks-card-notes, .no2-files .metasks-card-notes { display: none; }
