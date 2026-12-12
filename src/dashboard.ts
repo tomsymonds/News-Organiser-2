@@ -187,7 +187,7 @@ export class Dashboard extends Component {
     const story = this.scope.kind === "story" ? baseName(this.scope.path) : null;
     // MeTasks' own lists for the story, once it can show them.
     if (tab === "tasks" && story && this.plugin.storyLists) {
-      this.drawMeTasks(this.body.createDiv({ cls: "no2-metasks-full" }), `story: ${story}\ntabs: upcoming, someday, all`);
+      this.drawMeTasks(this.body.createDiv({ cls: "no2-metasks-full" }), `story: ${story}\ntabs: upcoming, someday, all, done`);
       return;
     }
     const columns = this.body.createDiv({ cls: "no2-columns" });

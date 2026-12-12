@@ -270,3 +270,5 @@ body:not(.is-phone) .no2-facet-line > .no2-facet.is-types { align-items: center;
 .markdown-source-view.is-live-preview .cm-preview-code-block .no2-dash .no2-head .no2-add { margin-inline-end: 40px; }
 /* A firmer line between a Story dashboard and the note under it (Tom, 12 Dec 2026). */
 .no2-panel { border-bottom: 2px solid var(--background-modifier-border-hover); padding-bottom: 2px; margin-bottom: var(--size-4-6); }
+/* Done: MeTasks' archive button in the toolbar, not a fourth tab. */
+.no2-metasks-full .metasks-view .metasks-done-btn { display: inline-flex !important; }
