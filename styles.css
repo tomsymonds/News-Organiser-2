@@ -254,3 +254,7 @@ body:not(.is-phone) .no2-files .no2-views .no2-facet-name { width: auto; }
 .is-mobile .no2-files button.no2-add-category { width: 34px; height: 34px; }
 .no2-none { font-size: var(--no2-meta); color: var(--text-faint); }
 .no2-suggestion { display: flex; justify-content: space-between; gap: 12px; }
+/* Category label, chips and + centred on one line. */
+.no2-files .no2-facet.is-categories, .no2-files .no2-facet.is-categories .no2-picker { align-items: center; }
+body:not(.is-phone) .no2-facet-line { align-items: center; }
+body:not(.is-phone) .no2-facet-line > .no2-facet.is-types { align-items: center; }
