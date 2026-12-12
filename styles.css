@@ -263,3 +263,6 @@ body:not(.is-phone) .no2-facet-line > .no2-facet.is-types { align-items: center;
 .no2-files button.no2-add-category .no2-add-text { display: none; }
 .is-phone .no2-files button.no2-add-category.is-first { width: auto; gap: 4px; padding: 0 14px 0 10px; font-size: var(--font-ui-small); }
 .is-phone .no2-files button.no2-add-category.is-first .no2-add-text { display: inline; }
+/* Recent stories: when each was last touched, after its name. */
+.no2-stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.no2-text.no2-recent { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }

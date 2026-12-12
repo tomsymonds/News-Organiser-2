@@ -5,7 +5,7 @@ import { FileList } from "./fileList";
 import { TimelineList } from "./timelineList";
 import { Place, empty, keepClicks, link, row, typeIcon } from "./rows";
 import { FORM_TYPES } from "./newNote";
-import { files, groupBySection, groupByStory, groupByType, isForToday, openTasks, shortDate, summary } from "./lists";
+import { files, recentLabel, recentStories, groupBySection, groupByStory, groupByType, isForToday, openTasks, shortDate, summary } from "./lists";
 
 export type Scope = { kind: "story"; path: string } | { kind: "today"; path: string };
 
@@ -20,6 +20,8 @@ const TABS: { id: Tab; label: string }[] = [
 
 /** How many rows a list shows before "Show all". */
 const ROWS = 40;
+/** Recent stories shown before "Show more". */
+const RECENT = 10;
 
 /** A dashboard: a bar that is always there, with a summary, and a body that slides open under it. */
 export class Dashboard extends Component {
@@ -27,12 +29,14 @@ export class Dashboard extends Component {
   private summaryEl!: HTMLElement;
   private body!: HTMLElement;
   private filesEl: HTMLElement | null = null;
+  private recentEl: HTMLElement | null = null;
   private tasksEl: HTMLElement | null = null;
   /** The MeTasks list, which redraws itself, so it is drawn once and left alone. */
   private meTasks: Component | null = null;
   private list: FileList | TimelineList | null = null;
   private drawnTab: string | null = null;
   private showAll = false;
+  private showAllRecent = false;
 
   constructor(private plugin: NewsOrganiser, readonly el: HTMLElement, readonly scope: Scope) {
     super();
@@ -105,6 +109,7 @@ export class Dashboard extends Component {
     const tab = (this.scope.kind === "story" && TABS.find((t) => t.id === this.view.tab)?.id) || "today";
     // MeTasks may gain story lists, or be turned off, while the dashboard is open.
     if (this.drawnTab !== `${tab}:${this.plugin.storyLists}`) this.drawBody(tab);
+    this.drawRecent();
     this.drawFiles();
     this.drawTasks(tab);
     this.list?.refresh();
@@ -141,7 +146,7 @@ export class Dashboard extends Component {
     if (this.list) this.removeChild(this.list);
     this.list = null;
     this.body.empty();
-    this.filesEl = this.tasksEl = null;
+    this.filesEl = this.tasksEl = this.recentEl = null;
     this.drawnTab = `${tab}:${this.plugin.storyLists}`;
     if (this.scope.kind === "story") {
       const tabs = this.body.createDiv({ cls: "no2-tabs" });
@@ -190,7 +195,12 @@ export class Dashboard extends Component {
     if (!story) this.drawMeTasks(tasks, "tab: today\ntabs: false");
     else if (this.plugin.storyLists) this.drawMeTasks(tasks, `story: ${story}\ntab: today\ntabs: false`);
     else this.tasksEl = tasks;
-    if (tab === "today") this.filesEl = this.section(columns, "Files created today");
+    if (tab === "today") {
+      // On the Today dashboard the right column starts with the stories worked on lately.
+      const right = story ? columns : columns.createDiv({ cls: "no2-stack" });
+      if (!story) this.recentEl = this.section(right, "Recent stories");
+      this.filesEl = this.section(right, "Files created today");
+    }
   }
 
   private section(parent: HTMLElement, title: string): HTMLElement {
@@ -246,6 +256,30 @@ export class Dashboard extends Component {
     if (t.do) notes.createSpan({ text: `${t.status === "wait" ? "Review" : "Do"} ${shortDate(t.do, today)}` });
     if (t.deadline) notes.createSpan({ text: `Deadline ${shortDate(t.deadline, today)}`, cls: t.deadline <= today ? "is-late" : "" });
     if (!notes.hasChildNodes()) notes.remove();
+  }
+
+  /** Stories whose note, or any note or task in them, changed in the last five days (today and the four before). */
+  private drawRecent() {
+    const el = this.recentEl;
+    if (!el) return;
+    el.empty();
+    const now = new Date();
+    const since = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 4).getTime();
+    const list = recentStories(this.plugin.index.all(), since);
+    if (!list.length) return empty(el, "None in the last five days");
+    const shown = this.showAllRecent ? list : list.slice(0, RECENT);
+    for (const s of shown) {
+      const text = row(this.at, el, s.card);
+      text.addClass("no2-recent");
+      text.createSpan({ cls: "no2-about", text: recentLabel(s.changed, now) });
+    }
+    if (shown.length < list.length) {
+      const more = el.createEl("button", { cls: "no2-more", text: `Show ${list.length - shown.length} more` });
+      more.addEventListener("click", () => {
+        this.showAllRecent = true;
+        this.drawRecent();
+      });
+    }
   }
 
   private drawFiles() {

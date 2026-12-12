@@ -1,4 +1,4 @@
-import { Card, isTask, isType } from "./card";
+import { Card, isTask, isType, linkKey } from "./card";
 
 export interface Group {
   label: string;
@@ -104,4 +104,44 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 export function shortDate(iso: string, today: string): string {
   const [y, m, d] = iso.split("-").map(Number);
   return `${d} ${MONTHS[m - 1]}${iso.slice(0, 4) === today.slice(0, 4) ? "" : ` ${y}`}`;
+}
+
+/** A story and when it, or any note in it, last changed. */
+export interface RecentStory {
+  card: Card;
+  changed: number;
+}
+
+/**
+ * Stories touched since `since` (a time in ms): the story note itself, or any note or task that belongs to it, was
+ * changed then. Most recent first.
+ */
+export function recentStories(cards: Iterable<Card>, since: number): RecentStory[] {
+  const latest = new Map<string, number>();
+  const stories = new Map<string, Card>();
+  const touch = (key: string, t: number) => {
+    if (t >= since && t > (latest.get(key) ?? 0)) latest.set(key, t);
+  };
+  for (const c of cards) {
+    if (isType(c, "Story")) {
+      const key = linkKey(c.title);
+      stories.set(key, c);
+      touch(key, c.mtime);
+    }
+    for (const key of c.stories) touch(key, c.mtime);
+  }
+  const out: RecentStory[] = [];
+  for (const [key, changed] of latest) {
+    const card = stories.get(key);
+    if (card) out.push({ card, changed });
+  }
+  return out.sort((a, b) => b.changed - a.changed || a.card.title.localeCompare(b.card.title));
+}
+
+/** "Today", "Yesterday", or a weekday such as "Wed", for a time within the last week. */
+export function recentLabel(t: number, now: Date): string {
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  if (t >= start) return "Today";
+  if (t >= start - 86400000) return "Yesterday";
+  return new Date(t).toLocaleDateString("en-GB", { weekday: "short" });
 }
