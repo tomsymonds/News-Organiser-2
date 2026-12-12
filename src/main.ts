@@ -10,7 +10,9 @@ import { Settings, SettingsTab, readSettings } from "./settings";
 import { files } from "./lists";
 import { keepClicks } from "./rows";
 import { NoteIndex } from "./noteIndex";
-import { Highlight, copyText, findHighlights, newId, withIds } from "./highlights";
+import { readingTimeExtension } from "./readingTime";
+import { SourceModal, type Reliability } from "./source";
+import { Highlight, reliability, copyText, findHighlights, newId, withIds } from "./highlights";
 
 const STATE_KEY = "news-organiser-2-dashboards";
 
@@ -79,6 +81,33 @@ export default class NewsOrganiser extends Plugin {
       name: "Open or close dashboard",
       hotkeys: [{ modifiers: ["Mod", "Shift"], key: "D" }],
       callback: () => this.toggleDashboard(),
+    });
+
+    this.registerEditorExtension(readingTimeExtension(() => this.settings.wpm));
+
+    this.addCommand({
+      id: "add-source",
+      name: "Add source",
+      editorCallback: async (editor) => {
+        const clip = await navigator.clipboard.readText().catch(() => "");
+        const link = /^(https?:\/\/\S+|\[\[[^\]]+\]\]|👁️‍🗨️.*)$/u.test(clip.trim()) ? clip.trim() : "";
+        new SourceModal(this.app, { link, description: "", reliability: "Confirmed", action: "Add source" }, (m) => editor.replaceSelection(`${m}\n`)).open();
+      },
+    });
+    this.addCommand({
+      id: "copy-source",
+      name: "Copy source for this note",
+      callback: () => {
+        const file = this.app.workspace.getActiveFile();
+        if (!file) return new Notice("Open a note first.");
+        const card = this.index.get(file.path);
+        const cat = card?.categories[0];
+        const description = cat && !file.basename.toLowerCase().includes(cat.toLowerCase()) ? `${cat}, ${file.basename}` : file.basename;
+        const rel = reliability(card?.categories ?? []).slice(1) as Reliability;
+        new SourceModal(this.app, { link: `[[${this.app.metadataCache.fileToLinktext(file, "", true)}]]`, description, reliability: rel, action: "Copy source" }, (m) =>
+          void navigator.clipboard.writeText(m).then(() => new Notice("Source copied.")),
+        ).open();
+      },
     });
 
     for (const embeds of [false, true])

@@ -77,7 +77,7 @@ export function newId(): string {
 export function reliability(categories: string[]): "#Confirmed" | "#Reported" | "#Unconfirmed" {
   const c = categories.join(" ").toLowerCase();
   if (/\b(call|interview|statement|press release|summary|meeting|transcript)/.test(c)) return "#Confirmed";
-  if (/\b(news|media|report|article|clipping)/.test(c)) return "#Reported";
+  if (/\b(news|media|report|article|clipping|cutting)/.test(c)) return "#Reported";
   return "#Unconfirmed";
 }
 

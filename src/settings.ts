@@ -9,6 +9,8 @@ export interface Settings {
   views: Record<string, SavedView[]>;
   /** Saved views seen in every story. */
   sharedViews: SavedView[];
+  /** Reading speed for script timings, in words a minute. */
+  wpm: number;
 }
 
 const DEFAULTS: Pick<Settings, "categories"> = {
@@ -20,7 +22,7 @@ const DEFAULTS: Pick<Settings, "categories"> = {
 };
 
 export function readSettings(saved: unknown): Settings {
-  const s = (saved ?? {}) as { categories?: Record<string, unknown>; views?: unknown; sharedViews?: unknown };
+  const s = (saved ?? {}) as { categories?: Record<string, unknown>; views?: unknown; sharedViews?: unknown; wpm?: unknown };
   const list = (v: unknown, or: string[]) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && !!x.trim()) : [...or]);
   return {
     categories: {
@@ -30,6 +32,7 @@ export function readSettings(saved: unknown): Settings {
     },
     views: readViews(s.views),
     sharedViews: readViewList(s.sharedViews),
+    wpm: typeof s.wpm === "number" && s.wpm >= 60 && s.wpm <= 400 ? s.wpm : 158,
   };
 }
 
@@ -54,5 +57,17 @@ export class SettingsTab extends PluginSettingTab {
         });
     for (const type of ["Note", "Person", "Organisation"] as const)
       list(`${type} categories`, "One on each line. Leave this blank for no category menu.", () => s.categories[type], (v) => (s.categories[type] = v));
+    new Setting(this.containerEl)
+      .setName("Reading speed")
+      .setDesc("Words a minute, for the reading times shown in Script notes.")
+      .addText((t) =>
+        t.setValue(String(s.wpm)).onChange((v) => {
+          const n = Number(v);
+          if (n >= 60 && n <= 400) {
+            s.wpm = n;
+            void this.plugin.saveSettings();
+          }
+        }),
+      );
   }
 }

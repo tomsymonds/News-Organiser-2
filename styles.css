@@ -272,3 +272,9 @@ body:not(.is-phone) .no2-facet-line > .no2-facet.is-types { align-items: center;
 .no2-panel { border-bottom: 2px solid var(--background-modifier-border-hover); padding-bottom: 2px; margin-bottom: var(--size-4-6); }
 /* Done: MeTasks' archive button in the toolbar, not a fourth tab. */
 .no2-metasks-full .metasks-view .metasks-done-btn { display: inline-flex !important; }
+/* Script reading times, as version 1 showed them. */
+.no2-reading-time { margin-left: 0.5em; color: var(--text-muted); font-size: 0.75em; opacity: 0.8; }
+.no2-reading-time.is-section { opacity: 1; }
+.no2-source .no2-pills { display: flex; gap: 4px; }
+.no2-source button.no2-pill { height: auto; padding: 3px 10px; border: 1px solid var(--background-modifier-border); border-radius: 999px; background: none; box-shadow: none; color: var(--text-muted); }
+.no2-source button.no2-pill[aria-pressed="true"] { border-color: transparent; background: color-mix(in srgb, var(--interactive-accent) 18%, transparent); color: var(--text-accent); }
