@@ -193,3 +193,15 @@ body .no2-dash .metasks-view.metasks-view.metasks-view.metasks-embed { padding-b
 .no2-row, .no2-row a.internal-link, .no2-entry .no2-text > a.internal-link, .no2-empty, .no2-files .no2-empty { font-size: var(--no2-title); }
 .no2-heading, .no2-type, .no2-task-section, .no2-group-head, .no2-group-head.is-level-0, .no2-facet-name, .no2-files-count { font-size: var(--no2-group); }
 .no2-sub, .no2-about, .no2-when, .no2-time, .no2-tally { font-size: var(--no2-meta); }
+
+/* Story Tasks tab: no list title, just the four MeTasks tabs in a row (the highlighted one is the list shown),
+   then the add button and tools. MeTasks hides its top tabs at phone width, so they are shown again here. */
+.no2-metasks-full .metasks-view .metasks-top > .metasks-header-title { display: none; }
+.no2-metasks-full .metasks-view .metasks-top .metasks-top-main { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 8px; align-items: center; }
+.no2-metasks-full .metasks-view .metasks-top .metasks-tabs { display: contents !important; }
+.no2-metasks-full .metasks-view .metasks-top .metasks-tab-done { display: none; }
+.no2-metasks-full .metasks-view .metasks-top button.metasks-tab { justify-content: center; min-width: 0; margin: 0; padding: 0 6px; height: calc(var(--input-height) - 2px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9em; }
+.no2-metasks-full .metasks-view .metasks-top button.metasks-top-add { grid-column: 1; justify-self: start; margin: 0; }
+.no2-metasks-full .metasks-view .metasks-top .metasks-header-tools { grid-column: 2 / -1; justify-self: end; align-self: center; }
+.no2-metasks-full .metasks-view.metasks-narrow { padding-bottom: var(--size-4-3) !important; }
+.no2-metasks-full .metasks-bottom-tabs { display: none !important; }
