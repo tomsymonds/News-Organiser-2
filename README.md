@@ -19,3 +19,7 @@ New tasks use MeTasks' own form (`openNewTask`), with the story filled in. MeTas
 Saved views (`src/savedViews.ts`) belong to a story and are kept by its name in `data.json`, which syncs. How each list was left is kept on the device instead.
 
 Timeline: `src/timeline.ts` reads Events, Log entries, finished MeTasks steps and tasks, and Daily Notes that link to the story, and puts them in weeks then months; `src/timelineList.ts` draws it.
+
+## Releases
+
+Raise the version in `manifest.json` and `package.json`, commit, then push a tag with the same number (for example `git tag 0.5.0 && git push origin 0.5.0`). GitHub builds it and publishes the release that BRAT installs.
