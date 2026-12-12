@@ -82,10 +82,13 @@ export class FileList extends Component {
       this.change({ grouped: !this.view.grouped });
       grouped.setAttr("aria-pressed", String(this.view.grouped));
     });
+    // Type and Category share a line on a Mac (on a phone this wrapper does nothing).
+    const pair = this.el.createDiv({ cls: "no2-facet-line" });
     for (const facet of FACET_NAMES) {
       if (facet === "types" && this.o.oneType) continue;
+      const parent = facet === "tags" ? this.el : pair;
       if (facet === "categories") {
-        this.pickerRow = this.el.createDiv({ cls: "no2-facet" });
+        this.pickerRow = parent.createDiv({ cls: "no2-facet is-categories" });
         this.pickerRow.createSpan({ cls: "no2-facet-name", text: FACET_LABELS[facet] });
         this.picker = new CategoryPicker(this.plugin.app, this.pickerRow.createDiv(), {
           offered: () => categoriesFor(this.cards, this.view.types),
@@ -94,7 +97,7 @@ export class FileList extends Component {
         });
         continue;
       }
-      this.rows.push({ facet, el: this.el.createDiv({ cls: "no2-facet" }), signature: "" });
+      this.rows.push({ facet, el: parent.createDiv({ cls: `no2-facet is-${facet}` }), signature: "" });
     }
     const line = this.el.createDiv({ cls: "no2-files-count" });
     this.count = line.createSpan();
