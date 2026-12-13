@@ -46,6 +46,7 @@ describe("cards", () => {
     expect(card("t.md", { status: "todo" }).task).not.toBeNull();
     expect(card("n.md", { type: "Note", status: "todo" }).task).toBeNull();
     expect(card("n.md", { status: "draft" }).task).toBeNull();
+    expect(card("o.md", { type: "News Task", status: "done", finished: "2025-08-23T18:22" }).task?.finished).toBe("2025-08-23");
   });
 });
 

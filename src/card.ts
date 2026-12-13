@@ -105,7 +105,9 @@ function day(value: unknown): string | null {
 }
 
 function readTask(fm: Map<string, unknown>): TaskInfo | null {
-  if (strings(fm.get("type")).length) return null;
+  // MeTasks notes have no type; tasks converted from News Tasks keep `type: News Task`.
+  const type = strings(fm.get("type"))[0];
+  if (type && type.toLowerCase() !== "news task") return null;
   const status = String(fm.get("status") ?? "").trim().toLowerCase();
   if (status !== "todo" && status !== "wait" && status !== "done" && status !== "dropped") return null;
   return {
