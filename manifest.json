@@ -1,7 +1,7 @@
 {
   "id": "news-organiser-2",
   "name": "News Organiser 2",
-  "version": "0.5.4",
+  "version": "0.5.5",
   "minAppVersion": "1.10.0",
   "description": "Dashboards for working on news stories.",
   "author": "Tom Symonds",

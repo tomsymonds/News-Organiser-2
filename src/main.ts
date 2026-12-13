@@ -329,7 +329,7 @@ export default class NewsOrganiser extends Plugin {
     this.index.set(makeCard({ path: f.path, ctime: f.stat.ctime, mtime: f.stat.mtime, frontmatter: cache?.frontmatter, tags: cache?.tags?.map((t) => t.tag) }));
   }
 
-  private refresh() {
+  refresh() {
     this.syncPanels();
     for (const d of this.dashboards) d.refresh();
     for (const l of this.lists) l.refresh();

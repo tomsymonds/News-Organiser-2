@@ -11,6 +11,8 @@ export interface Settings {
   sharedViews: SavedView[];
   /** Reading speed for script timings, in words a minute. */
   wpm: number;
+  /** Show the Daily Note's section on the story in the timeline, where its heading links to the story. */
+  dailyEmbed: boolean;
 }
 
 const DEFAULTS: Pick<Settings, "categories"> = {
@@ -22,7 +24,7 @@ const DEFAULTS: Pick<Settings, "categories"> = {
 };
 
 export function readSettings(saved: unknown): Settings {
-  const s = (saved ?? {}) as { categories?: Record<string, unknown>; views?: unknown; sharedViews?: unknown; wpm?: unknown };
+  const s = (saved ?? {}) as { categories?: Record<string, unknown>; views?: unknown; sharedViews?: unknown; wpm?: unknown; dailyEmbed?: unknown };
   const list = (v: unknown, or: string[]) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && !!x.trim()) : [...or]);
   return {
     categories: {
@@ -33,6 +35,7 @@ export function readSettings(saved: unknown): Settings {
     views: readViews(s.views),
     sharedViews: readViewList(s.sharedViews),
     wpm: typeof s.wpm === "number" && s.wpm >= 60 && s.wpm <= 400 ? s.wpm : 158,
+    dailyEmbed: s.dailyEmbed === true,
   };
 }
 
@@ -57,6 +60,16 @@ export class SettingsTab extends PluginSettingTab {
         });
     for (const type of ["Note", "Person", "Organisation"] as const)
       list(`${type} categories`, "One on each line. Leave this blank for no category menu.", () => s.categories[type], (v) => (s.categories[type] = v));
+    new Setting(this.containerEl)
+      .setName("Daily Notes in the timeline")
+      .setDesc("Where a Daily Note has a heading that links to the story, show what's under it, up to the next heading.")
+      .addToggle((t) =>
+        t.setValue(s.dailyEmbed).onChange((v) => {
+          s.dailyEmbed = v;
+          void this.plugin.saveSettings();
+          this.plugin.refresh();
+        }),
+      );
     new Setting(this.containerEl)
       .setName("Reading speed")
       .setDesc("Words a minute, for the reading times shown in Script notes.")

@@ -18,6 +18,16 @@ export interface Entry {
   path: string;
   /** Where in the note it is, from 0. */
   line: number | null;
+  /** Markdown to show under it: a Daily Note's section on this story, when that setting is on. */
+  body?: string;
+}
+
+/** The lines under a heading, up to the next heading of any level, with blank lines trimmed from the ends. */
+export function sectionUnder(text: string, headingLine: number): string {
+  const lines = text.split("\n");
+  const out: string[] = [];
+  for (let i = headingLine + 1; i < lines.length && !/^#{1,6}\s/.test(lines[i]); i++) out.push(lines[i]);
+  return out.join("\n").trim();
 }
 
 /** How a timeline was left. */

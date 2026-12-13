@@ -1,8 +1,8 @@
-import { Component, TFile, setIcon } from "obsidian";
+import { Component, MarkdownRenderer, TFile, setIcon } from "obsidian";
 import type NewsOrganiser from "./main";
 import { Card, isType, linkKey } from "./card";
 import { Place, empty, link, typeIcon } from "./rows";
-import { Entry, KINDS_IN_ORDER, KIND_NAMES, TimelineView, dailyDate, dayLabel, eventEntry, isLog, logEntries, logKey, periods, taskEntries } from "./timeline";
+import { Entry, KINDS_IN_ORDER, KIND_NAMES, TimelineView, dailyDate, dayLabel, eventEntry, isLog, logEntries, logKey, periods, sectionUnder, taskEntries } from "./timeline";
 
 /** Entries shown at first, and added by "Show more". */
 const ROWS = 60;
@@ -30,6 +30,8 @@ export class TimelineList extends Component {
   private pills: HTMLElement[] = [];
   private results!: HTMLElement;
   private drawn = "";
+  /** Owns the Daily Note sections drawn last time, so they're let go when the list is drawn again. */
+  private rendered: Component | null = null;
   private limit = ROWS;
   /** Counts refreshes, so that a slow one can tell it's been overtaken. */
   private turn = 0;
@@ -66,6 +68,7 @@ export class TimelineList extends Component {
   }
 
   onunload() {
+    this.rendered?.unload();
     this.turn++;
     this.el.empty();
   }
@@ -96,6 +99,18 @@ export class TimelineList extends Component {
       const line = this.mention(c);
       if (line !== null) daily.push({ kind: "daily", date, time: null, text: "Daily Note", about: null, path: c.path, line });
     }
+    if (this.plugin.settings.dailyEmbed)
+      await Promise.all(
+        daily.map(async (e) => {
+          const heading = this.storyHeading(e.path);
+          if (heading === null) return;
+          const f = app.vault.getAbstractFileByPath(e.path);
+          const text = f instanceof TFile ? await app.vault.cachedRead(f).catch(() => null) : null;
+          const body = text === null ? "" : sectionUnder(text, heading);
+          e.line = heading;
+          if (body) e.body = body;
+        }),
+      );
     const texts = [...logs.values(), ...cards.filter((c) => c.task && !logs.has(c.path))];
     await Promise.all(
       texts.map(async (c) => {
@@ -115,6 +130,14 @@ export class TimelineList extends Component {
     this.entries = [...cards.filter((c) => isType(c, "Event")).map(eventEntry), ...texts.flatMap((c) => this.read.get(c.path)?.entries ?? []), ...daily];
     this.loaded = true;
     this.draw();
+  }
+
+  /** The line of the first heading in a note that links to the story, if there is one. */
+  private storyHeading(path: string): number | null {
+    const cache = this.plugin.app.metadataCache.getCache(path);
+    const key = linkKey(this.o.story);
+    const lines = new Set((cache?.links ?? []).filter((l) => linkKey(l.link) === key).map((l) => l.position.start.line));
+    return cache?.headings?.find((h) => lines.has(h.position.start.line))?.position.start.line ?? null;
   }
 
   /** Where a note first mentions the story, if it does. */
@@ -138,6 +161,9 @@ export class TimelineList extends Component {
     const signature = JSON.stringify([list, undated.map((u) => [u.card.path, u.line]), this.limit, today]);
     if (signature === this.drawn) return;
     this.drawn = signature;
+    this.rendered?.unload();
+    this.rendered = new Component();
+    this.rendered.load();
     const scroll = this.results.scrollTop;
     this.results.empty();
     if (!list.length && !undated.length) return empty(this.results, this.entries.length ? "Nothing matches" : "Nothing in the timeline yet");
@@ -179,5 +205,6 @@ export class TimelineList extends Component {
     const text = el.createDiv({ cls: "no2-text" });
     link(this.at, text, e.text, e.path, e.line);
     if (e.about) text.createDiv({ cls: "no2-sub", text: e.about });
+    if (e.body && this.rendered) void MarkdownRenderer.render(this.at.app, e.body, text.createDiv({ cls: "no2-daily-body markdown-rendered" }), e.path, this.rendered);
   }
 }

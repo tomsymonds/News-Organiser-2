@@ -90,3 +90,12 @@ it("remembers how a timeline was left", () => {
   expect(new DashState(saved, () => {}).timeline("a.md")).toEqual({ kinds: ["log"], newest: false });
   expect(new DashState({ "a.md": { open: true, timeline: { kinds: "x" } } }, () => {}).timeline("a.md")).toEqual(ALL);
 });
+
+import { sectionUnder } from "../src/timeline";
+describe("sectionUnder", () => {
+  it("takes what's under a heading, up to the next heading of any level", () => {
+    const t = "Shift: Late\n#### [[Leak]]\n\nCouncil confirmed.\n- [[Call Jo]]\n\n##### Tasks\n- done\n#### [[Other]]\nx";
+    expect(sectionUnder(t, 1)).toBe("Council confirmed.\n- [[Call Jo]]");
+    expect(sectionUnder(t, 8)).toBe("x");
+  });
+});

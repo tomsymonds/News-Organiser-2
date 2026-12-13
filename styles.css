@@ -280,3 +280,9 @@ body:not(.is-phone) .no2-facet-line > .no2-facet.is-types { align-items: center;
 .no2-source button.no2-pill[aria-pressed="true"] { border-color: transparent; background: color-mix(in srgb, var(--interactive-accent) 18%, transparent); color: var(--text-accent); }
 /* Task cards in dashboards show only the steps, not the note text (Tom, 12 Dec 2026). */
 .no2-dash .metasks-card-notes, .no2-files .metasks-card-notes { display: none; }
+/* A Daily Note's section on the story, shown in the timeline when that setting is on. */
+.no2-daily-body { margin-top: 2px; color: var(--text-normal); font-size: var(--no2-title); line-height: var(--line-height-normal); }
+.no2-daily-body > :first-child { margin-top: 0; }
+.no2-daily-body > :last-child { margin-bottom: 0; }
+.no2-daily-body p { margin: 0 0 0.4em; }
+.no2-daily-body ul, .no2-daily-body ol { margin: 0.2em 0 0.4em; padding-inline-start: 1.4em; }
