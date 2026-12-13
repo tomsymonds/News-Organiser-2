@@ -94,7 +94,7 @@ export class TimelineList extends Component {
       const date = dailyDate(c.title);
       if (!date) continue;
       const line = this.mention(c);
-      if (line !== null) daily.push({ kind: "daily", date, time: null, text: "Mentioned in the Daily Note", about: null, path: c.path, line });
+      if (line !== null) daily.push({ kind: "daily", date, time: null, text: "Daily Note", about: null, path: c.path, line });
     }
     const texts = [...logs.values(), ...cards.filter((c) => c.task && !logs.has(c.path))];
     await Promise.all(
