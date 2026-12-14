@@ -286,3 +286,7 @@ body:not(.is-phone) .no2-facet-line > .no2-facet.is-types { align-items: center;
 .no2-daily-body > :last-child { margin-bottom: 0; }
 .no2-daily-body p { margin: 0 0 0.4em; }
 .no2-daily-body ul, .no2-daily-body ol { margin: 0.2em 0 0.4em; padding-inline-start: 1.4em; }
+/* Tags pick like categories, and sit on the Type and Category line on a Mac or iPad (Tom, 14 Dec 2026). */
+body:not(.is-phone) .no2-facet-line > .no2-facet.is-categories { flex: 0 1 auto; }
+body:not(.is-phone) .no2-facet-line > .no2-facet.is-tags { flex: 0 1 auto; min-width: 0; margin-left: 12px; padding-left: 12px; border-left: 1px solid var(--background-modifier-border); }
+.no2-files .no2-facet.is-tags, .no2-files .no2-facet.is-tags .no2-picker { align-items: center; }

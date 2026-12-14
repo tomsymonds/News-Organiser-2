@@ -35,6 +35,8 @@ export class FileList extends Component {
   private rows: { facet: Facet; el: HTMLElement; signature: string }[] = [];
   private picker!: CategoryPicker;
   private pickerRow!: HTMLElement;
+  private tagPicker!: CategoryPicker;
+  private tagRow!: HTMLElement;
   private views: ViewButtons | null = null;
   private saveView: HTMLElement | null = null;
   private sort!: HTMLSelectElement;
@@ -82,11 +84,23 @@ export class FileList extends Component {
       this.change({ grouped: !this.view.grouped });
       grouped.setAttr("aria-pressed", String(this.view.grouped));
     });
-    // Type and Category share a line on a Mac (on a phone this wrapper does nothing).
+    // Type, Category and Tags share a line on a Mac or iPad (on a phone this wrapper does nothing).
     const pair = this.el.createDiv({ cls: "no2-facet-line" });
     for (const facet of FACET_NAMES) {
       if (facet === "types" && this.o.oneType) continue;
-      const parent = facet === "tags" ? this.el : pair;
+      const parent = pair;
+      if (facet === "tags") {
+        this.tagRow = parent.createDiv({ cls: "no2-facet is-tags" });
+        this.tagRow.createSpan({ cls: "no2-facet-name", text: FACET_LABELS[facet] });
+        this.tagPicker = new CategoryPicker(this.plugin.app, this.tagRow.createDiv(), {
+          offered: () => choices(this.cards, "tags"),
+          picked: () => this.view.tags,
+          change: (tags) => this.change({ tags }),
+          noun: "tag",
+          prefix: "#",
+        });
+        continue;
+      }
       if (facet === "categories") {
         this.pickerRow = parent.createDiv({ cls: "no2-facet is-categories" });
         this.pickerRow.createSpan({ cls: "no2-facet-name", text: FACET_LABELS[facet] });
@@ -123,6 +137,7 @@ export class FileList extends Component {
   onunload() {
     window.clearTimeout(this.timer);
     this.picker.close();
+    this.tagPicker.close();
     this.el.empty();
   }
 
@@ -148,6 +163,7 @@ export class FileList extends Component {
   private apply(view: Omit<ListView, "shut">) {
     window.clearTimeout(this.timer);
     this.picker.close();
+    this.tagPicker.close();
     this.view = { ...this.view, ...viewOf({ ...view, shut: [] }) };
     this.search.value = this.view.search;
     this.sort.value = this.view.sort;
@@ -167,6 +183,8 @@ export class FileList extends Component {
     for (const r of this.rows) this.drawFacet(r);
     this.pickerRow.toggle(this.view.categories.length > 0 || this.cards.some((c) => c.categories.length > 0));
     this.picker.draw();
+    this.tagRow.toggle(this.view.tags.length > 0 || this.cards.some((c) => c.tags.length > 0));
+    this.tagPicker.draw();
     this.views?.draw();
     const found = filter(this.cards, this.view);
     const all = this.cards.length;
@@ -278,6 +296,7 @@ export class FileList extends Component {
     b.addEventListener("click", () => {
       // On an iPhone, pressing a button doesn't close the list of categories, which may no longer be right.
       this.picker.close();
+      this.tagPicker.close();
       const on = this.view[facet];
       this.change({ [facet]: on.includes(c.key) ? on.filter((k) => k !== c.key) : [...on, c.key] });
     });
